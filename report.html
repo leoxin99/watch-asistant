@@ -652,6 +652,99 @@
       for (const s of data.setSessions || [])
         el("sessionDate").add(option(s.date));
       el("sessionDate").onchange = drawSets;
+      function plotTrainingGaps(pairs) {
+        const scored = pairs.filter((p) => Number.isFinite(p.score));
+        if (!scored.length) return;
+        const chart = node("svg", {
+          viewBox: "0 0 540 188",
+          role: "img",
+          "aria-label": "训练结束至入睡的间隔与当晚睡眠评分",
+        });
+        chart.style.cssText = "display:block;width:100%;max-width:760px";
+        el("finding").append(chart);
+        const maxHours = Math.max(
+          6,
+          Math.ceil(Math.max(...scored.map((p) => p.gap)) / 3) * 3,
+        );
+        const bottom =
+          Math.floor(Math.min(...scored.map((p) => p.score)) / 10) * 10;
+        const top = Math.max(
+          bottom + 10,
+          Math.ceil(Math.max(...scored.map((p) => p.score)) / 10) * 10,
+        );
+        const x = (h) => 35 + (h / maxHours) * 480;
+        const y = (score) => 145 - ((score - bottom) / (top - bottom)) * 114;
+        chart.append(
+          node("rect", {
+            x: x(0),
+            y: 26,
+            width: x(3) - x(0),
+            height: 119,
+            fill: "#f4eddb",
+          }),
+        );
+        for (let value = bottom; value <= top; value += 10) {
+          chart.append(
+            node("line", {
+              x1: x(0),
+              x2: x(maxHours),
+              y1: y(value),
+              y2: y(value),
+              class: "line",
+            }),
+            node(
+              "text",
+              { x: 28, y: y(value) + 4, "text-anchor": "end" },
+              String(value),
+            ),
+          );
+        }
+        for (let h = 0; h <= maxHours; h += 3)
+          chart.append(
+            node(
+              "text",
+              { x: x(h), y: 164, "text-anchor": "middle" },
+              String(h),
+            ),
+          );
+        chart.append(
+          node("text", { x: 8, y: 14 }, "当晚评分"),
+          node(
+            "text",
+            { x: 270, y: 184, "text-anchor": "middle" },
+            "训练结束至入睡（小时）",
+          ),
+        );
+        for (const p of scored) {
+          const dot = node("circle", {
+            cx: x(p.gap),
+            cy: y(p.score),
+            r: 4.4,
+            fill: "#205e55",
+            opacity: 0.8,
+          });
+          dot.append(
+            node(
+              "title",
+              {},
+              p.day + "：间隔 " + num(p.gap) + " 小时，评分 " + num(p.score),
+            ),
+          );
+          dot.style.cursor = "pointer";
+          dot.onclick = () => {
+            setTab(0);
+            el("day").value = p.day;
+            detail();
+            el("title").scrollIntoView({ block: "start" });
+          };
+          chart.append(dot);
+        }
+        add(
+          el("finding"),
+          "small",
+          "每点一晚，浅色区域为距入睡 3 小时以内。选择圆点可查看对应睡眠记录。",
+        );
+      }
       function setTab(i) {
         tab = i;
         [...document.querySelectorAll("nav button")].forEach((b, j) =>
@@ -755,23 +848,27 @@
                     a.elapsed_sec / 3600,
                 )
                 .filter((g) => g >= 0 && g <= 24);
-              return gaps.length ? Math.min(...gaps) : null;
+              return gaps.length
+                ? { day: s.date, score: s.score, gap: Math.min(...gaps) }
+                : null;
             })
-            .filter(Number.isFinite);
+            .filter(Boolean);
+          const hours = pairs.map((p) => p.gap);
           observation("力量训练离入睡有多远？", [
             pairs.length
               ? "从首条力量训练记录的次日起，按实际时间匹配入睡前 24 小时内最近结束的一次力量训练，共 " +
                 pairs.length +
                 " 晚。间隔范围 " +
-                num(Math.min(...pairs)) +
+                num(Math.min(...hours)) +
                 "–" +
-                num(Math.max(...pairs)) +
+                num(Math.max(...hours)) +
                 " 小时，其中 3 小时以内有 " +
-                pairs.filter((v) => v <= 3).length +
+                hours.filter((v) => v <= 3).length +
                 " 晚。"
               : "暂时没有可匹配的训练和睡眠。",
             "要比较训练时间的影响，需要两组都有足够记录，同时考虑平时入睡时间、训练量和当天作息。单次训练时长包含休息，异常长的记录应先核对结束时间。",
           ]);
+          plotTrainingGaps(pairs);
           el("day").value = acts.at(-1)?.start_local.slice(0, 10);
         }
         draw();
