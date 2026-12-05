@@ -369,7 +369,10 @@
           "aria-label",
           el("metric").value + "，下方可选择日期查看数值",
         );
-        if (!flat.length) return;
+        if (!flat.length) {
+          el("legend").textContent = "当前没有该指标的有效记录。";
+          return;
+        }
         const raw = Math.max(...flat) - Math.min(...flat),
           step = isWindow
             ? 240
@@ -502,7 +505,9 @@
         if (tab === 0)
           txt = s
             ? [
-                s.start + " 至 " + s.end,
+                s.start && s.end
+                  ? s.start + " 至 " + s.end
+                  : "入睡或起床时间缺测",
                 "实际睡眠 " + hm(s.total_min),
                 "清醒 " + num(s.awake_min) + " 分",
                 "深睡 " + num(s.deep_min) + " 分",
@@ -530,9 +535,9 @@
                 (a) =>
                   a.start_local.slice(11, 16) +
                   " " +
-                  (kinds[a.type] || a.type) +
+                  (kinds[a.type] || a.type || "未分类") +
                   " · " +
-                  hm(a.elapsed_sec / 60) +
+                  hm(Number.isFinite(a.elapsed_sec) ? a.elapsed_sec / 60 : null) +
                   " · 平均心率 " +
                   num(a.avg_hr) +
                   " 次/分",
@@ -832,13 +837,19 @@
             ["其他训练", other.length + " 次", "按设备记录"],
             [
               "力量时长中位数",
-              hm(quant(strength.map((a) => a.elapsed_sec / 60))),
+              hm(
+                quant(
+                  strength
+                    .filter((a) => Number.isFinite(a.elapsed_sec))
+                    .map((a) => a.elapsed_sec / 60),
+                ),
+              ),
               "含休息",
             ],
           ]);
           const firstStrength = strength[0]?.start_local.slice(0, 10);
           const pairs = sleep
-            .filter((s) => s.date > firstStrength)
+            .filter((s) => s.start && s.date > firstStrength)
             .map((s) => {
               const gaps = strength
                 .filter((a) => Number.isFinite(a.elapsed_sec))

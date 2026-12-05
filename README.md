@@ -1,19 +1,97 @@
-# watch asistant
+# Watch Asistant
 
-佳明中国站手表数据同步。北京时间每天 12:00 由 Codex 云端日报运行一轮。凭据使用云环境私密配置 GARMIN_PERSONAL_API_KEY。需要 Python 3.9 或以上。
+Watch Asistant 在你的电脑上直接读取佳明中国站的睡眠、日常和运动数据，合并成个人 JSON 归档，再生成可离线打开的 HTML 看板。看板可以回顾睡眠窗口、个人日常基线、训练时长与心率，以及训练结束至入睡的间隔。
 
-garmin_sync.py 按指定日期读取睡眠、日常摘要和训练，支持不连续的待补日期。命令输出个人健康数据，仅在私有分析环境中使用。
+运行流程是 **Garmin API → 本地取数 → 本地归档 → 本地看板**。GitHub 提供源代码的下载和更新。已经下载源码后，运行时只需访问佳明 API。
 
-```sh
-python garmin_sync.py --sleep 2026-12-06 --daily 2026-12-05 --activities 2026-12-05
-```
+## 1. 下载源码
 
-日报在私人归档中按日期、数据类别保存缺项。当天起床的睡眠和截至昨天的完整日常及训练进入本轮读取。次日携带旧缺项和停跑期间漏过的日期。相邻日期合并查询，活动分页在同一轮内完成，当天不轮询。成功取得的数据按日期或活动 ID 合并。空结果和请求失败分开记录。
+需要 **Python 3.9 或更新版本**、能访问 `personal.connectapi.garmin.cn` 的网络，以及你自己的 Garmin 中国站个人 API 密钥。脚本仅使用 Python 标准库。
 
-## 离线数据回顾
-
-使用私人看板已归一化的 sleep、daily、activities 归档生成可交互报告。原始 API 响应需要先按看板字段及单位归一化。个人归档和生成的 HTML 请保存在仓库外的私人目录。
+可以在 GitHub 上选择 **Code → Download ZIP**，解压后在终端进入项目目录。装了 Git 也可以克隆。
 
 ```sh
-python render_report.py /path/to/private/archive.json /path/to/private/report.html
+git clone https://github.com/leoxin99/watch-asistant.git
+cd watch-asistant
+python --version
 ```
+
+如果系统中的命令是 `python3` 或 `py -3`，可替换下文的 `python`。个人 API 用于读取本人的数据。每位使用者都需要自己的佳明账号、密钥和本地归档。[Garmin 个人 API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) · [用途及访问范围](https://developer.garmin.com/gc-developer-program/personal/personal-faq/)
+
+## 2. 在仓库外准备密钥和数据目录
+
+下方用家目录下的 `watch-assistant-private` 举例。使用有账户访问保护、未配置自动同步到网盘的目录，以便密钥、JSON 和生成的 HTML 都留在这台电脑上。
+
+macOS / Linux：
+
+```sh
+umask 077
+private_dir="$HOME/watch-assistant-private"
+mkdir -p "$private_dir"
+```
+
+Windows PowerShell：
+
+```powershell
+$privateDir = Join-Path $HOME "watch-assistant-private"
+New-Item -ItemType Directory -Path $privateDir -Force | Out-Null
+```
+
+在该目录下用文本编辑器创建 `garmin-key.txt`，只保存你自己的密钥一行。也可以由系统凭据管理器向运行进程提供 `GARMIN_PERSONAL_API_KEY`，此时省略 `--key-file`。将 Windows 目录的访问权限限制在自己的账户内。
+
+## 3. 读取一组已有记录的日期
+
+下面的日期是示例。把 `--sleep` 的值换成你有睡眠记录的**起床日**，把 `--daily` 和 `--activities` 的值换成已有记录的完整自然日。每个选项都可以给多个日期，时区为北京时间。
+
+macOS / Linux：
+
+```sh
+python garmin_sync.py --key-file "$private_dir/garmin-key.txt" --sleep 2026-01-11 --daily 2026-01-10 --activities 2026-01-10 > "$private_dir/incoming.json"
+```
+
+Windows PowerShell：
+
+```powershell
+$keyFile = Join-Path $privateDir "garmin-key.txt"
+$incoming = Join-Path $privateDir "incoming.json"
+python garmin_sync.py --key-file "$keyFile" --sleep 2026-01-11 --daily 2026-01-10 --activities 2026-01-10 | Out-File -Encoding utf8 "$incoming"
+```
+
+若提示认证失败，检查密钥的所属站点，以及这台电脑能否访问佳明中国站。若已输出有效的 `incoming.json`，其中 `records` 是按类型和日期归类的数据，`errors` 列出请求失败的区间。成功读完的日期可以先归档，失败日期可以之后补查。对于睡眠和日常，返回空列表时可在同步完成后复查。训练请求成功但当天为空时，也可能当天没有训练。
+
+## 4. 更新归档并生成看板
+
+macOS / Linux：
+
+```sh
+python update_archive.py "$private_dir/incoming.json" "$private_dir/archive.json"
+python render_report.py "$private_dir/archive.json" "$private_dir/report.html"
+```
+
+Windows PowerShell：
+
+```powershell
+$archive = Join-Path $privateDir "archive.json"
+$report = Join-Path $privateDir "report.html"
+python update_archive.py "$incoming" "$archive"
+python render_report.py "$archive" "$report"
+```
+
+用浏览器打开 `report.html`，在「睡眠」「日常」「训练」之间切换。归档还没有有效记录时，先在 Garmin Connect 确认已同步，然后换一个已有记录的日期重试。生成后的 HTML 内嵌个人记录，请与归档存放在同一个私有目录。
+
+以后重复第 3、4 步即可更新同一份归档。睡眠和日常按日期合并，训练按活动 ID 合并，后一次请求缺少的字段会保留已有值。需要回补时，把遗漏日期加到对应选项里。报告支持读入已有的可选 `setSessions` 逐组数据，当前同步脚本采集的是活动摘要。
+
+## 5. 自动运行与二次开发
+
+- **在自己电脑上跑**。用 macOS 的 launchd、Linux 的 cron 或 Windows 的任务计划程序每天触发一次，将上述三步放进本机脚本。给脚本传入当天起床日和昨天的完整自然日，保留取数失败和仍待设备同步的日期供下次补查。本文的三个命令是手动可复用流程，调度和待补日期可由你的本机脚本管理。设置任务工作目录为项目目录，并使用 Python、仓库外数据目录的绝对路径。准点运行取决于设备是否在线以及系统的休眠设置。
+- **在 Codex Cloud 改代码**。仓库可作为代码检出的来源。Cloud 默认环境是否能无仓库启动取决于入口和工作区是否提供该选项。云机会有独立的文件系统，无法自动读取你电脑上的密钥和数据。若要让云端实际取数，须在云端单独提供私密凭据，并接受个人记录由云端任务处理。数据只留本机时，用匿名测试数据验证云端代码即可。[Codex 云环境](https://learn.chatgpt.com/docs/environments/cloud-environments)
+- **把框架复用到自己的项目**。可 Fork 或下载代码。把新的数据来源接到归档格式上即可复用看板。顶层保留 `sleep`、`daily`、`activities` 三个数组，睡眠和日常用 `date`，训练用 `id` 和 `start_local`。日期用 `YYYY-MM-DD`，本地时间用 `YYYY-MM-DD HH:MM:SS`。睡眠时长字段以分钟记录，训练时长以秒记录。字段转换在 `update_archive.py`，页面在 `report.html`，两者可按需扩展。公开仓库只提交源码和合成测试样本。
+
+## 从 Gmail 中转迁移
+
+1. 先在本机直连取数并生成至少一份报告，核对 Garmin Connect 里同一天的睡眠、日常和训练。
+2. 在旧的日报工具中暂停读取 Gmail 的自动化，避免重复生成日报。
+3. 使用创建旧触发器的 Google 账号进入 [Apps Script 触发器](https://script.google.com/home/triggers)，删除旧同步项目里定时读取 Garmin 并发邮件的触发器。回到项目的「执行记录」，核对后续发信是否已停止。
+4. 确认旧脚本无其他用途后，在 Apps Script 项目设置的脚本属性里清理该项目保存的旧凭据和收件配置。Gmail 连接仍被其他任务使用时可以保留。历史邮件可以按自己的归档需要处理。
+
+[Google Apps Script 可安装触发器说明](https://developers.google.com/apps-script/guides/triggers/installable)

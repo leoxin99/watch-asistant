@@ -5,7 +5,7 @@ import os
 import sys
 from collections import defaultdict
 from datetime import date, timedelta
-from urllib.error import HTTPError, URLError
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -87,12 +87,22 @@ def main():
     kinds = ("sleep", "daily", "activities")
     for kind in kinds:
         parser.add_argument("--" + kind, nargs="+", type=date.fromisoformat, default=[])
+    parser.add_argument("--key-file", type=Path, help="text file outside the source repository")
     args = parser.parse_args()
-    if not any(vars(args).values()):
+    if not any(getattr(args, kind) for kind in kinds):
         parser.error("specify dates")
-    key = os.getenv("GARMIN_PERSONAL_API_KEY")
+    if args.key_file:
+        root = Path(__file__).resolve().parent
+        if args.key_file.resolve().is_relative_to(root):
+            parser.error("store the key file outside the source repository")
+        try:
+            key = args.key_file.read_text(encoding="utf-8-sig").strip()
+        except (OSError, UnicodeError):
+            parser.error("could not read the key file")
+    else:
+        key = os.getenv("GARMIN_PERSONAL_API_KEY", "").strip()
     if not key:
-        sys.exit("GARMIN_PERSONAL_API_KEY is missing")
+        sys.exit("provide a key using --key-file or GARMIN_PERSONAL_API_KEY")
     opener = build_opener(SameHostOnly())
 
     def fetch(path, auth, method="GET"):
