@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>睡眠与训练观察</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f4ee;
+        color: #163830;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: clamp(16px, 4vw, 48px);
+      }
+      h1 {
+        font-size: clamp(30px, 5vw, 52px);
+        letter-spacing: -0.055em;
+        margin: 0;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0;
+      }
+      p {
+        margin: 6px 0 12px;
+      }
+      .sub,
+      small {
+        color: #52665d;
+      }
+      .panel {
+        background: #fffefa;
+        border: 1px solid #d8dfd4;
+        border-radius: 14px;
+        padding: clamp(14px, 3vw, 25px);
+        margin: 14px 0;
+      }
+      .toolbar,
+      nav {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      nav {
+        margin-top: 22px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: #fffefa;
+        border: 1px solid #b9c6bd;
+        border-radius: 6px;
+        padding: 5px 10px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #205648;
+        color: white;
+      }
+      .toolbar {
+        justify-content: space-between;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .card {
+        padding: 12px 14px;
+        border-left: 3px solid #b8c6ae;
+        background: #eaf0e6;
+      }
+      .card strong {
+        font-size: clamp(18px, 3vw, 28px);
+        display: block;
+      }
+      .card small {
+        display: block;
+      }
+      .viz {
+        display: block;
+        width: 100%;
+        height: 290px;
+      }
+      .line {
+        stroke: #d8dfd4;
+      }
+      .note {
+        background: #fff2d8;
+        padding: 10px 13px;
+        border-radius: 6px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 8px 0;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 4px;
+        border-bottom: 1px solid #dae1d8;
+      }
+      svg text {
+        font: 12px system-ui;
+        fill: #4a6057;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      footer {
+        font-size: 13px;
+        color: #566b61;
+      }
+      @media (max-width: 560px) {
+        .cards {
+          gap: 4px;
+        }
+        .card {
+          padding: 7px;
+        }
+        .card strong {
+          font-size: 17px;
+        }
+        .card small {
+          font-size: 12px;
+        }
+        .viz {
+          height: 235px;
+        }
+        .panel {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>睡眠与训练观察</h1>
+        <p id="coverage" class="sub"></p>
+      </header>
+      <nav aria-label="数据主题"></nav>
+      <section class="panel">
+        <div class="toolbar">
+          <h2 id="title"></h2>
+          <label
+            >指标
+            <select id="metric"></select
+          ></label>
+        </div>
+        <div class="cards" id="cards"></div>
+        <svg id="chart" class="viz" role="img"></svg>
+        <p id="legend" class="sub"></p>
+        <label
+          >查看某日
+          <select id="day"></select
+        ></label>
+        <p id="detail"></p>
+      </section>
+      <section class="panel">
+        <h2 id="why"></h2>
+        <div id="finding"></div>
+      </section>
+      <section id="setsPanel" class="panel" hidden>
+        <div class="toolbar">
+          <h2>力量训练逐组记录</h2>
+          <select id="sessionDate" aria-label="力量训练日期"></select>
+        </div>
+        <p id="setsSummary"></p>
+        <svg
+          id="setsChart"
+          class="viz"
+          role="img"
+          aria-label="每组记录的动作与休息时长"
+        ></svg>
+        <p class="sub">
+          横轴为组序，纵轴为秒。绿色为工作段，灰色为随后休息。短段可能来自手表分组误差，训练量解读需核对动作与负重。
+        </p>
+        <details>
+          <summary>查看各组动作、次数和重量</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>组</th>
+                  <th>设备识别</th>
+                  <th>次数</th>
+                  <th>记录重量 kg</th>
+                  <th>工作 秒</th>
+                  <th>休息 秒</th>
+                </tr>
+              </thead>
+              <tbody id="setsBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <footer>
+        北京时间。睡眠按起床日归档，时段显示从入睡到起床的窗口。心率、压力、睡眠分期和训练分段均来自手表估算。所有交互均在当前文件内完成。
+      </footer>
+    </main>
+    <script type="application/json" id="records">
+      __HEALTH_RECORDS__
+    </script>
+    <script>
+      "use strict";
+      const data = JSON.parse(document.querySelector("#records").textContent);
+      const el = (id) => document.getElementById(id),
+        NS = "http://www.w3.org/2000/svg",
+        dayMs = 864e5;
+      function dateMs(d) {
+        return Date.parse(d + "T00:00:00Z");
+      }
+      function timeMs(v) {
+        return Date.parse(v.replace(" ", "T") + "+08:00");
+      }
+      function quant(values, p = 0.5) {
+        const a = values.filter(Number.isFinite).sort((a, b) => a - b);
+        if (!a.length) return null;
+        const i = (a.length - 1) * p,
+          j = Math.floor(i);
+        return a[j] + (a[Math.ceil(i)] - a[j]) * (i - j);
+      }
+      function num(n) {
+        return n == null ? "—" : Number(n.toFixed(1)).toLocaleString("zh-CN");
+      }
+      function hm(v) {
+        return v == null
+          ? "—"
+          : Math.floor(Math.round(v) / 60) +
+              " 小时 " +
+              (Math.round(v) % 60) +
+              " 分";
+      }
+      function clock(v) {
+        const n = ((Math.round(v) % 1440) + 1440) % 1440;
+        return (
+          String(Math.floor(n / 60)).padStart(2, "0") +
+          ":" +
+          String(n % 60).padStart(2, "0")
+        );
+      }
+      function minutes(v) {
+        return Number(v.slice(11, 13)) * 60 + Number(v.slice(14, 16));
+      }
+      const sleep = data.sleep
+          .slice()
+          .sort((a, b) => a.date.localeCompare(b.date)),
+        daily = data.daily.slice().sort((a, b) => a.date.localeCompare(b.date)),
+        acts = data.activities
+          .slice()
+          .sort((a, b) => a.start_local.localeCompare(b.start_local));
+      const kinds = {
+        strength_training: "力量训练",
+        indoor_cardio: "室内有氧",
+      };
+      const groups = {};
+      for (const a of acts) {
+        const d = a.start_local.slice(0, 10);
+        (groups[d] ??= []).push(a);
+      }
+      const dates = [
+        ...new Set([
+          ...sleep.map((x) => x.date),
+          ...daily.map((x) => x.date),
+          ...Object.keys(groups),
+        ]),
+      ].sort();
+      const first = dateMs(dates[0]),
+        last = dateMs(dates.at(-1)),
+        days = Array.from(
+          { length: Math.round((last - first) / dayMs) + 1 },
+          (_, i) => new Date(first + i * dayMs).toISOString().slice(0, 10),
+        );
+      const sleepBy = new Map(sleep.map((x) => [x.date, x])),
+        dailyBy = new Map(daily.map((x) => [x.date, x]));
+      const med = (rows, k) => quant(rows.map((x) => x[k]));
+      const tabs = ["睡眠", "日常", "训练"],
+        metrics = [
+          ["睡眠窗口", "实际睡眠（分钟）", "清醒（分钟）", "睡眠评分"],
+          ["步数", "静息心率（次/分）", "平均压力"],
+          ["记录时长（分钟）", "平均心率（次/分）"],
+        ];
+      let tab = 0;
+      function option(s) {
+        return new Option(s, s);
+      }
+      function node(tag, attrs = {}, s) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (s !== undefined) n.textContent = s;
+        return n;
+      }
+      function add(parent, tag, s) {
+        const n = document.createElement(tag);
+        n.textContent = s;
+        parent.append(n);
+        return n;
+      }
+      function cards(items) {
+        el("cards").replaceChildren();
+        for (const [label, val, hint] of items) {
+          const c = add(el("cards"), "div", "");
+          c.className = "card";
+          add(c, "small", label);
+          add(c, "strong", val);
+          add(c, "small", hint);
+        }
+      }
+      function vals(day, idx) {
+        if (tab === 0) {
+          const r = sleepBy.get(day);
+          if (!r) return [];
+          if (!idx)
+            return r.start && r.end
+              ? [
+                  minutes(r.start) + (r.start.slice(0, 10) < day ? -1440 : 0),
+                  minutes(r.end),
+                ]
+              : [];
+          return [r[["", "total_min", "awake_min", "score"][idx]]].filter(
+            Number.isFinite,
+          );
+        }
+        if (tab === 1)
+          return [
+            dailyBy.get(day)?.[["steps", "resting_hr", "stress_avg"][idx]],
+          ].filter(Number.isFinite);
+        return (groups[day] || [])
+          .map((a) =>
+            idx
+              ? a.avg_hr
+              : Number.isFinite(a.elapsed_sec)
+                ? a.elapsed_sec / 60
+                : null,
+          )
+          .filter(Number.isFinite);
+      }
+      function draw() {
+        const chart = el("chart"),
+          idx = el("metric").selectedIndex,
+          isWindow = tab === 0 && idx === 0,
+          pts = days.map((d) => vals(d, idx)),
+          flat = pts.flat(),
+          w = Math.max(265, Math.floor(chart.getBoundingClientRect().width)),
+          h = chart.clientHeight || 250,
+          pad = 43,
+          r = 14,
+          b = 31,
+          t = 18;
+        chart.replaceChildren();
+        chart.setAttribute("viewBox", [0, 0, w, h].join(" "));
+        chart.setAttribute(
+          "aria-label",
+          el("metric").value + "，下方可选择日期查看数值",
+        );
+        if (!flat.length) return;
+        const raw = Math.max(...flat) - Math.min(...flat),
+          step = isWindow
+            ? 240
+            : raw > 4000
+              ? 2000
+              : raw > 150
+                ? 100
+                : raw > 45
+                  ? 25
+                  : raw > 16
+                    ? 10
+                    : 5;
+        let lo = Math.floor(Math.min(...flat) / step) * step,
+          hi = Math.ceil(Math.max(...flat) / step) * step;
+        if (lo === hi) hi += step;
+        const y = (v) => t + ((hi - v) / (hi - lo)) * (h - t - b),
+          x = (i) => pad + (i * (w - pad - r)) / Math.max(1, days.length - 1);
+        for (let v = lo; v <= hi; v += step) {
+          chart.append(
+            node("line", {
+              x1: pad,
+              y1: y(v),
+              x2: w - r,
+              y2: y(v),
+              class: "line",
+            }),
+            node(
+              "text",
+              { x: pad - 5, y: y(v) + 4, "text-anchor": "end" },
+              isWindow ? clock(v) : num(v),
+            ),
+          );
+        }
+        if (!isWindow && tab !== 2) {
+          const q1 = quant(flat, 0.25),
+            q3 = quant(flat, 0.75);
+          chart.append(
+            node("rect", {
+              x: pad,
+              y: y(q3),
+              width: w - r - pad,
+              height: y(q1) - y(q3),
+              fill: "#719876",
+              opacity: 0.17,
+            }),
+            node("line", {
+              x1: pad,
+              y1: y(quant(flat)),
+              x2: w - r,
+              y2: y(quant(flat)),
+              stroke: "#637e66",
+              "stroke-dasharray": "5 4",
+            }),
+          );
+        }
+        for (let i = 0; i < pts.length; i++) {
+          const v = pts[i];
+          if (!v.length) continue;
+          let marks = [];
+          if (isWindow) {
+            marks = [
+              node("line", {
+                x1: x(i),
+                x2: x(i),
+                y1: y(v[0]),
+                y2: y(v[1]),
+                stroke: "#3a776e",
+                "stroke-width": Math.min(
+                  8,
+                  ((w - pad - r) / days.length) * 0.7,
+                ),
+                "stroke-linecap": "round",
+              }),
+            ];
+          } else {
+            marks = v.map((value, j) =>
+              node("circle", {
+                cx: x(i),
+                cy: y(value),
+                r: tab === 2 ? 4 : 2.8,
+                fill:
+                  tab === 2 && groups[days[i]]?.[j]?.type === "indoor_cardio"
+                    ? "#bf683e"
+                    : "#205e55",
+              }),
+            );
+          }
+          for (const mark of marks) {
+            mark.append(
+              node(
+                "title",
+                {},
+                days[i] +
+                  " · " +
+                  v.map((k) => (isWindow ? clock(k) : num(k))).join(" / "),
+              ),
+            );
+            mark.addEventListener("click", () => {
+              el("day").value = days[i];
+              detail();
+            });
+            chart.append(mark);
+          }
+        }
+        for (const j of [0, 0.25, 0.5, 0.75, 1]) {
+          const i = Math.round(j * (days.length - 1));
+          chart.append(
+            node(
+              "text",
+              {
+                x: x(i),
+                y: h - 5,
+                "text-anchor": j === 1 ? "end" : j === 0 ? "start" : "middle",
+              },
+              days[i].slice(5),
+            ),
+          );
+        }
+        el("legend").textContent = isWindow
+          ? "每条竖线代表一晚的入睡至起床窗口，包含期间清醒。空白日期缺少记录。"
+          : tab === 2
+            ? "每点一次训练。绿色为力量，橙色为室内有氧。记录时长包含组间休息。"
+            : "每点一个有效日。浅色带为个人中间 50% 的记录，虚线为中位数；空白表示缺测。";
+      }
+      function detail() {
+        const day = el("day").value,
+          s = sleepBy.get(day),
+          d = dailyBy.get(day);
+        let txt;
+        if (tab === 0)
+          txt = s
+            ? [
+                s.start + " 至 " + s.end,
+                "实际睡眠 " + hm(s.total_min),
+                "清醒 " + num(s.awake_min) + " 分",
+                "深睡 " + num(s.deep_min) + " 分",
+                "REM " + num(s.rem_min) + " 分",
+                "评分 " + num(s.score),
+              ].join(" · ")
+            : "当天缺少睡眠记录。";
+        else if (tab === 1)
+          txt = d
+            ? "步数 " +
+              num(d.steps) +
+              " · 静息心率 " +
+              num(d.resting_hr) +
+              " 次/分 · 日内范围 " +
+              num(d.min_hr) +
+              "–" +
+              num(d.max_hr) +
+              " 次/分 · 压力 " +
+              num(d.stress_avg)
+            : "当天缺少日常摘要。";
+        else
+          txt =
+            (groups[day] || [])
+              .map(
+                (a) =>
+                  a.start_local.slice(11, 16) +
+                  " " +
+                  (kinds[a.type] || a.type) +
+                  " · " +
+                  hm(a.elapsed_sec / 60) +
+                  " · 平均心率 " +
+                  num(a.avg_hr) +
+                  " 次/分",
+              )
+              .join("；") || "当天没有归档训练。";
+        el("detail").textContent = txt;
+      }
+      function observation(title, paragraphs) {
+        el("why").textContent = title;
+        el("finding").replaceChildren();
+        for (const p of paragraphs) add(el("finding"), "p", p);
+      }
+      function drawSets() {
+        const sessions = data.setSessions || [];
+        const panel = el("setsPanel");
+        panel.hidden = tab !== 2 || sessions.length === 0;
+        if (panel.hidden) return;
+        const s =
+          sessions.find((s) => s.date === el("sessionDate").value) ||
+          sessions[0];
+        const rows = s.sets;
+        const work = rows.reduce((n, r) => n + (r.work || 0), 0),
+          rest = rows.reduce((n, r) => n + (r.rest || 0), 0);
+        const unidentified = rows.filter((r) => r.name === "未识别").length;
+        const short = rows.filter(
+          (r) => Number.isFinite(r.work) && r.work < 5,
+        ).length;
+        el("setsSummary").textContent =
+          rows.length +
+          " 个工作段共 " +
+          num(work / 60) +
+          " 分钟，记录休息 " +
+          num(rest / 60) +
+          " 分钟。设备未识别 " +
+          unidentified +
+          " 组，另有 " +
+          short +
+          " 个工作段不足 5 秒，两类可能重叠。";
+        const chart = el("setsChart"),
+          w = Math.max(265, chart.clientWidth),
+          h = 210,
+          pad = 38,
+          right = 8;
+        chart.style.height = h + "px";
+        chart.setAttribute("viewBox", [0, 0, w, h].join(" "));
+        chart.replaceChildren();
+        const max = Math.max(
+            1,
+            ...rows.map((r) => (r.work || 0) + (r.rest || 0)),
+          ),
+          top = Math.ceil(max / 100) * 100;
+        const y = (v) => h - 26 - (v / top) * (h - 48),
+          space = (w - pad - right) / Math.max(1, rows.length);
+        for (const value of [0, top / 2, top])
+          chart.append(
+            node("line", {
+              x1: pad,
+              x2: w - right,
+              y1: y(value),
+              y2: y(value),
+              class: "line",
+            }),
+            node(
+              "text",
+              { x: pad - 3, y: y(value) + 4, "text-anchor": "end" },
+              num(value),
+            ),
+          );
+        el("setsBody").replaceChildren();
+        rows.forEach((r, i) => {
+          const x = pad + i * space;
+          const bar = node("g");
+          bar.append(
+            node(
+              "title",
+              {},
+              "第 " +
+                r.n +
+                " 组 " +
+                r.name +
+                "，工作 " +
+                num(r.work) +
+                " 秒，随后休息 " +
+                num(r.rest) +
+                " 秒",
+            ),
+          );
+          for (const [offset, delta, color] of [
+            [0, r.work, "#205e55"],
+            [r.work, r.rest, "#c6d0c8"],
+          ]) {
+            if (Number.isFinite(delta))
+              bar.append(
+                node("rect", {
+                  x,
+                  y: y(offset + delta),
+                  width: space * 0.8,
+                  height: y(0) - y(delta),
+                  fill: color,
+                }),
+              );
+          }
+          chart.append(bar);
+          if (i === 0 || (i + 1) % 10 === 0)
+            chart.append(
+              node(
+                "text",
+                { x: x + space / 2, y: h - 5, "text-anchor": "middle" },
+                String(r.n),
+              ),
+            );
+          const tr = add(el("setsBody"), "tr", "");
+          for (const val of [r.n, r.name, r.reps, r.kg, r.work, r.rest])
+            add(tr, "td", val ?? "—");
+        });
+      }
+      for (const s of data.setSessions || [])
+        el("sessionDate").add(option(s.date));
+      el("sessionDate").onchange = drawSets;
+      function setTab(i) {
+        tab = i;
+        [...document.querySelectorAll("nav button")].forEach((b, j) =>
+          b.setAttribute("aria-pressed", i === j),
+        );
+        el("metric").replaceChildren(...metrics[i].map(option));
+        el("title").textContent = [
+          "入睡与起床",
+          "与自己的日常基线比较",
+          "每次训练的时长与心率",
+        ][i];
+        if (i === 0) {
+          cards([
+            [
+              "实际睡眠中位数",
+              hm(med(sleep, "total_min")),
+              sleep.length + " 晚",
+            ],
+            ["清醒中位数", num(med(sleep, "awake_min")) + " 分", "睡眠窗口内"],
+            ["评分中位数", num(med(sleep, "score")), "手表估算"],
+          ]);
+          let pairs = [];
+          for (const [j, a] of sleep.entries())
+            for (const b of sleep.slice(j + 1))
+              if (
+                Math.abs(a.total_min - b.total_min) <= 2 &&
+                Number.isFinite(a.score) &&
+                Number.isFinite(b.score)
+              )
+                pairs.push([a, b]);
+          pairs.sort(
+            ([a, b], [c, d]) =>
+              Math.abs(d.score - c.score) - Math.abs(b.score - a.score),
+          );
+          const p = pairs[0];
+          observation(
+            "睡了差不多长，评分为何不同？",
+            p
+              ? [
+                  p
+                    .map(
+                      (v) =>
+                        v.date.slice(5) +
+                        " 睡 " +
+                        hm(v.total_min) +
+                        "，清醒 " +
+                        num(v.awake_min) +
+                        " 分，设备评分 " +
+                        num(v.score),
+                    )
+                    .join("。") + "。",
+                  "在睡眠时长相差不超过 2 分钟的配对中，这一对评分差最大，属于特意挑选的对照。可展开当日分期和清醒时长寻找线索，单次对照无法解释评分算法或确定原因。",
+                ]
+              : ["目前缺少可配对记录。"],
+          );
+          el("day").value = sleep.at(-1)?.date;
+        }
+        if (i === 1) {
+          cards([
+            [
+              "步数中位数",
+              num(med(daily, "steps")),
+              [daily.filter((x) => x.steps != null).length, " 个有效日"].join(
+                "",
+              ),
+            ],
+            [
+              "静息心率中位数",
+              num(med(daily, "resting_hr")) + " 次/分",
+              "个人参考",
+            ],
+            ["压力中位数", num(med(daily, "stress_avg")), "佳明设备指标"],
+          ]);
+          observation("哪些变化值得回看？", [
+            "先看静息心率和压力是否连续几天偏离个人范围，再回看同期训练、睡眠和佩戴情况。训练日步数也可能较低，力量训练的活动量需要单独查看。",
+            "中间 50% 描述这段记录的常见波动，不是健康阈值。缺失值保留为空。",
+          ]);
+          el("day").value = daily.at(-1)?.date;
+        }
+        if (i === 2) {
+          const strength = acts.filter((a) => a.type === "strength_training"),
+            other = acts.filter((a) => a.type !== "strength_training");
+          cards([
+            ["力量训练", strength.length + " 次", "设备分类"],
+            ["其他训练", other.length + " 次", "按设备记录"],
+            [
+              "力量时长中位数",
+              hm(quant(strength.map((a) => a.elapsed_sec / 60))),
+              "含休息",
+            ],
+          ]);
+          const firstStrength = strength[0]?.start_local.slice(0, 10);
+          const pairs = sleep
+            .filter((s) => s.date > firstStrength)
+            .map((s) => {
+              const gaps = strength
+                .filter((a) => Number.isFinite(a.elapsed_sec))
+                .map(
+                  (a) =>
+                    (timeMs(s.start) - timeMs(a.start_local)) / 36e5 -
+                    a.elapsed_sec / 3600,
+                )
+                .filter((g) => g >= 0 && g <= 24);
+              return gaps.length ? Math.min(...gaps) : null;
+            })
+            .filter(Number.isFinite);
+          observation("力量训练离入睡有多远？", [
+            pairs.length
+              ? "从首条力量训练记录的次日起，按实际时间匹配入睡前 24 小时内最近结束的一次力量训练，共 " +
+                pairs.length +
+                " 晚。间隔范围 " +
+                num(Math.min(...pairs)) +
+                "–" +
+                num(Math.max(...pairs)) +
+                " 小时，其中 3 小时以内有 " +
+                pairs.filter((v) => v <= 3).length +
+                " 晚。"
+              : "暂时没有可匹配的训练和睡眠。",
+            "要比较训练时间的影响，需要两组都有足够记录，同时考虑平时入睡时间、训练量和当天作息。单次训练时长包含休息，异常长的记录应先核对结束时间。",
+          ]);
+          el("day").value = acts.at(-1)?.start_local.slice(0, 10);
+        }
+        draw();
+        detail();
+        drawSets();
+      }
+      el("coverage").textContent =
+        dates[0] +
+        " 至 " +
+        dates.at(-1) +
+        " · " +
+        sleep.length +
+        " 晚睡眠 · " +
+        daily.length +
+        " 条日常摘要 · " +
+        acts.length +
+        " 次训练";
+      for (const [i, label] of tabs.entries()) {
+        const b = add(document.querySelector("nav"), "button", label);
+        b.onclick = () => setTab(i);
+      }
+      el("day").replaceChildren(...days.map(option));
+      el("day").onchange = detail;
+      el("metric").onchange = draw;
+      setTab(0);
+      new ResizeObserver(() => {
+        draw();
+        drawSets();
+      }).observe(el("chart"));
+    </script>
+  </body>
+</html>
