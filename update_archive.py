@@ -122,6 +122,15 @@ def merged_archive(archive, records):
                     indexed.setdefault(str(present[key]), {}).update(present)
         order = "start_local" if kind == "activities" else "date"
         archive[kind] = sorted(indexed.values(), key=lambda row: row[order])
+    # Empty activity results require a daily measurement to establish device coverage.
+    daily_minimums = {"steps": 0, "stress_avg": 0, "resting_hr": 1, "min_hr": 1, "max_hr": 1}
+    observed = {row["date"] for row in archive["daily"]
+                if any(number(row.get(key), minimum) is not None
+                       for key, minimum in daily_minimums.items())}
+    observed.update(row["start_local"][:10] for row in archive["activities"])
+    coverage = archive.setdefault("coverage", {})
+    queried = set(coverage.get("activities", [])) | records["activities"].keys()
+    coverage["activities"] = sorted(queried & observed)
     return archive
 
 

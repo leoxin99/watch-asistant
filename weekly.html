@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Garmin · 七日回顾</title>
+  <style>
+    :root { color-scheme: light; --ink:#172e30; --muted:#52696a; --line:#d5dfdc; --accent:#17685b; }
+    * { box-sizing:border-box }
+    body { margin:0; background:#f5f7f4; color:var(--ink); font:16px/1.5 "DM Sans","PingFang SC","Microsoft YaHei",sans-serif }
+    main { max-width:1120px; margin:auto; padding:36px 28px 56px }
+    header,.section-head,.nav,.import { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+    header,.section-head { justify-content:space-between }
+    h1,h2,h3,p,dl,dd { margin:0 }
+    h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.04em }
+    h2 { font-size:22px } h3 { font-size:17px }
+    button,input { font:inherit; color:var(--ink) }
+    button,input[type=date],label[for=file] { border:1px solid #b8cac4; border-radius:8px; padding:7px 12px; background:#fff }
+    button,label[for=file] { cursor:pointer } button:enabled:hover,label[for=file]:hover { background:#e2eee7 }
+    button:disabled { opacity:.45; cursor:default }
+    :focus-visible,input[type=file]:focus-visible + label { outline:3px solid #00857a; outline-offset:2px }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
+    .muted,dt,.import,.hint { color:var(--muted) }
+    .meta,.hint,dt,.import { font-size:14px }
+    #status { color:#8d3425; margin-top:8px }
+    #status:empty { display:none }
+    .section-head { margin:30px 0 14px }
+    .nav { gap:6px } .nav label { font-size:14px; color:var(--muted) }
+    .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+    .card,.days { background:#fff; border:1px solid var(--line); border-radius:12px }
+    .card { padding:17px 20px; display:flex; flex-direction:column; gap:5px; min-width:0 }
+    .value { font-size:clamp(22px,2.4vw,31px); font-weight:700; letter-spacing:-.035em; font-variant-numeric:tabular-nums }
+    .bars { height:23px; display:flex; align-items:end; gap:4px; margin:4px 0 }
+    .bar { flex:1; border-radius:2px; background:#71a89b }
+    .bar.missing { background:transparent; border-bottom:2px dashed #b8c8bf }
+    .day { display:grid; grid-template-columns:100px 1fr 1fr 1.3fr; gap:16px; padding:16px 20px }
+    .day + .day { border-top:1px solid var(--line) }
+    .day p,.day li { margin-top:3px; overflow-wrap:anywhere }
+    .day ul { list-style:none; margin:0; padding:0 }
+    .day li + li { border-top:1px dashed var(--line); margin-top:6px; padding-top:4px }
+    .day .col-title { color:var(--accent); font-weight:650; font-size:14px }
+    .detail { font-size:14px; color:var(--muted) }
+    .morning { background:#e4eee7; padding:20px; border-radius:12px; border:1px solid #c5d8cc }
+    .morning dl { display:flex; flex-wrap:wrap; gap:16px 32px; margin-top:10px }
+    dd { font-weight:600; font-variant-numeric:tabular-nums }
+    @media (max-width:820px) {
+      .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .day { grid-template-columns:85px 1fr 1fr; gap:10px }
+      .day .workouts { grid-column:2/-1 }
+    }
+    @media (max-width:600px) {
+      main { padding:20px 12px 32px } .card { padding:12px }
+      .section-head { margin-top:22px } .nav { width:100% } .nav label { width:100% }
+      .day { padding:13px; grid-template-columns:1fr 1fr }
+      .day h3,.day .workouts { grid-column:1/-1 }
+      .morning { padding:16px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><p class="muted meta">Garmin 健康记录</p><h1>七日回顾</h1></div>
+    <div class="import">
+      <input type="file" id="file" class="sr-only" accept=".json,application/json">
+      <label for="file">导入本地归档</label>
+    </div>
+  </header>
+  <p id="status" role="status"></p>
+  <section aria-labelledby="period">
+    <div class="section-head">
+      <div><h2 id="period"></h2><p class="muted meta">北京时间 · 七个完整自然日</p></div>
+      <div class="nav">
+        <label for="end">末日</label><input type="date" id="end">
+        <button id="previous" aria-label="上一个七天">←</button>
+        <button id="next" aria-label="下一个七天">→</button>
+        <button id="latest">最近七天</button>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section aria-labelledby="morning-title">
+    <div class="section-head"><h2 id="morning-title">今晨睡眠</h2><span class="muted meta" id="reference"></span></div>
+    <div class="morning" id="morning"></div>
+  </section>
+  <section aria-labelledby="details-title">
+    <div class="section-head"><h2 id="details-title">逐日记录</h2><span class="muted meta">按起床日归入睡眠</span></div>
+    <div class="days" id="days"></div>
+  </section>
+</main>
+<script id="records" type="application/json">__HEALTH_RECORDS__</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+const fixedDate = "__AS_OF_DATE__";
+const reference = /^\d{4}-\d\d-\d\d$/.test(fixedDate) ? fixedDate : today;
+const dayMs = 86400000;
+function shift(day, offset) {
+  return new Date(Date.parse(day + "T00:00:00Z") + offset * dayMs).toISOString().slice(0, 10);
+}
+const lastFullDay = shift(reference, -1);
+const weekday = new Intl.DateTimeFormat("zh-CN", {weekday:"short", timeZone:"UTC"});
+const types = new Map(Object.entries({
+  running:"跑步", trail_running:"越野跑", walking:"步行", hiking:"徒步", cycling:"骑行",
+  lap_swimming:"泳池游泳", strength_training:"力量训练", indoor_cardio:"室内有氧", yoga:"瑜伽"
+}));
+const number = (value, unit = "") => Number.isFinite(value)
+  ? value.toLocaleString("zh-CN", {maximumFractionDigits:1}) + unit : "—";
+function minutes(value) {
+  if (!Number.isFinite(value)) return "—";
+  const total = Math.round(value);
+  return total < 60 ? total + " 分" : Math.floor(total / 60) + " 小时 " + total % 60 + " 分";
+}
+function duration(seconds) {
+  if (!Number.isFinite(seconds)) return "—";
+  return seconds < 60 ? number(seconds, " 秒") : minutes(seconds / 60);
+}
+const clock = value => typeof value === "string" ? value.slice(11, 16) || "—" : "—";
+function element(parent, tag, content, className) {
+  const node = document.createElement(tag);
+  if (content != null) node.textContent = content;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+function indexArchive(raw) {
+  if (!raw || !["sleep","daily","activities"].every(k => Array.isArray(raw[k]))) throw Error();
+  const byDate = rows => new Map(rows.map(row => {
+    if (typeof row?.date !== "string") throw Error();
+    return [row.date, row];
+  }));
+  const activities = new Map();
+  for (const row of raw.activities) {
+    if (typeof row?.start_local !== "string") throw Error();
+    const day = row.start_local.slice(0, 10);
+    if (!activities.has(day)) activities.set(day, []);
+    activities.get(day).push(row);
+  }
+  for (const rows of activities.values()) rows.sort((a,b) => a.start_local.localeCompare(b.start_local));
+  const coverage = raw.coverage?.activities ?? [];
+  if (!Array.isArray(coverage)) throw Error();
+  return {sleep:byDate(raw.sleep), daily:byDate(raw.daily), activities, coverage:new Set(coverage)};
+}
+let data = indexArchive({sleep:[], daily:[], activities:[]});
+let end = lastFullDay;
+function card(label, value, hint, series) {
+  const box = element(byId("cards"), "div", null, "card");
+  element(box, "span", label);
+  element(box, "strong", value, "value");
+  if (series) {
+    const bars = element(box, "div", null, "bars");
+    bars.setAttribute("aria-hidden","true");
+    const max = Math.max(1, ...series.filter(Number.isFinite));
+    for (const n of series) {
+      const bar = element(bars, "span", null, Number.isFinite(n) ? "bar" : "bar missing");
+      bar.style.height = Number.isFinite(n) ? (2 + 21 * n/max) + "px" : "2px";
+    }
+  }
+  element(box, "span", hint, "hint");
+}
+function averageCard(label, series, format) {
+  const values = series.filter(Number.isFinite);
+  const mean = values.length ? values.reduce((a,b) => a+b, 0) / values.length : null;
+  card(label, format(mean), "有效记录 " + values.length + " / 7 天", series);
+}
+function summary(days) {
+  byId("cards").replaceChildren();
+  averageCard("平均睡眠", days.map(d => data.sleep.get(d)?.total_min), minutes);
+  averageCard("日均步数", days.map(d => data.daily.get(d)?.steps),
+              value => number(value == null ? null : Math.round(value), " 步"));
+  const activities = days.flatMap(d => data.activities.get(d) || []);
+  const queried = days.filter(d => data.coverage.has(d)).length;
+  const hasEvidence = queried === 7 || activities.length > 0;
+  card("已记录训练", number(hasEvidence ? activities.length : null," 次"), "已核对 " + queried + " / 7 天");
+  const times = activities.map(a => a.duration_sec).filter(Number.isFinite);
+  const total = times.length || (hasEvidence && !activities.length) ? times.reduce((a,b) => a+b, 0) : null;
+  card("已记录运动时长", duration(total), "含时长 " + times.length + " / " + activities.length + " 次");
+}
+function morning() {
+  byId("reference").textContent = "起床日 " + reference;
+  const box = byId("morning");
+  box.replaceChildren();
+  const r = data.sleep.get(reference);
+  if (!r) { element(box, "p", "暂无这一天的睡眠记录"); return; }
+  const list = element(box,"dl");
+  for (const [label, value] of [
+    ["实际睡眠",minutes(r.total_min)], ["入睡", r.start?.slice(5,16) ?? "—"],
+    ["醒来",r.end?.slice(5,16) ?? "—"], ["评分",number(r.score," 分")],
+    ["清醒",minutes(r.awake_min)], ["深睡",minutes(r.deep_min)],
+    ["浅睡",minutes(r.light_min)], ["快速眼动",minutes(r.rem_min)]
+  ]) {
+    const item = element(list,"div");
+    element(item,"dt",label); element(item,"dd",value);
+  }
+}
+function column(day, label, className) {
+  const col = element(day, "div", null, className);
+  element(col, "div", label, "col-title");
+  return col;
+}
+function showDay(date) {
+  const day = element(byId("days"),"article",null,"day");
+  const heading = element(day,"h3",date.slice(5) + " ");
+  element(heading,"span",weekday.format(new Date(date + "T00:00:00Z")),"detail");
+  const sleep = column(day,"睡眠");
+  const s = data.sleep.get(date);
+  if (s) {
+    element(sleep,"p",minutes(s.total_min));
+    element(sleep,"p",clock(s.start) + " – " + clock(s.end) + " · 评分 " + number(s.score),"detail");
+  } else element(sleep,"p","暂无记录","detail");
+  const daily = column(day,"日常");
+  const d = data.daily.get(date);
+  if (d) {
+    element(daily,"p",number(d.steps," 步"));
+    element(daily,"p","静息心率 " + number(d.resting_hr," 次/分") + " · 压力 " + number(d.stress_avg),"detail");
+  } else element(daily,"p","暂无记录","detail");
+  const rows = data.activities.get(date) || [];
+  const workouts = column(day,"训练" + (rows.length ? " · " + rows.length + " 次" : ""),"workouts");
+  if (!rows.length) {
+    element(workouts,"p",data.coverage.has(date) ? "已核对 · 0 次" : "暂无活动记录 · 未核对","detail");
+    return;
+  }
+  const list = element(workouts,"ul");
+  for (const row of rows) {
+    const li = element(list,"li");
+    element(li,"p",clock(row.start_local) + "  " + (types.get(row.type) || row.type || "未标注类型"));
+    element(li,"p","运动 " + duration(row.duration_sec) + " · 距离 " + number(row.distance_m," 米"),"detail");
+    if (/(^|_)running$/.test(row.type) && Number.isFinite(row.duration_sec) && row.duration_sec > 0
+        && Number.isFinite(row.distance_m) && row.distance_m > 0) {
+      const secPerKm = Math.round(1000 * row.duration_sec / row.distance_m);
+      element(li,"p","配速 " + Math.floor(secPerKm / 60) + "′" + String(secPerKm % 60).padStart(2,"0") + "″/公里","detail");
+    }
+    element(li,"p","平均心率 " + number(row.avg_hr," 次/分") + " · 最高 " + number(row.max_hr," 次/分"),"detail");
+  }
+}
+function render() {
+  const dates = Array.from({length:7}, (_,i) => shift(end,i-6));
+  byId("period").textContent = dates[0] + " — " + end;
+  byId("end").value = end;
+  byId("next").disabled = byId("latest").disabled = end === lastFullDay;
+  summary(dates);
+  morning();
+  byId("days").replaceChildren();
+  dates.slice().reverse().forEach(showDay);
+}
+byId("end").max = lastFullDay;
+byId("end").onchange = event => {
+  const date = event.target.value;
+  if (date && date <= lastFullDay) end = date;
+  render();
+};
+byId("previous").onclick = () => { end = shift(end,-7); render(); };
+byId("next").onclick = () => { const next = shift(end,7); end = next < lastFullDay ? next : lastFullDay; render(); };
+byId("latest").onclick = () => { end = lastFullDay; render(); };
+const embedded = byId("records").textContent.trim();
+if (embedded.startsWith("{")) {
+  try { data = indexArchive(JSON.parse(embedded)); }
+  catch { byId("status").textContent = "内嵌归档格式有误，请导入本地归档。"; }
+} else byId("status").textContent = "请选择包含 sleep、daily 和 activities 的本地 JSON 归档。";
+byId("file").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    data = indexArchive(JSON.parse((await file.text()).replace(/^\uFEFF/,"")));
+    byId("status").textContent = "";
+    end = lastFullDay;
+    render();
+  } catch { byId("status").textContent = "读取失败，请检查 JSON 归档格式后重试。"; }
+  event.target.value = "";
+};
+render();
+</script>
+</body>
+</html>
