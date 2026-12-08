@@ -3,6 +3,7 @@ import argparse
 import json
 from datetime import date
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("archive", type=Path, help="private JSON with sleep, daily and activities")
@@ -26,4 +27,12 @@ payload = json.dumps(records, ensure_ascii=False, allow_nan=False).replace("<", 
 template = (root / ("weekly.html" if args.weekly else "report.html")).read_text(encoding="utf-8")
 if args.weekly:
     template = template.replace("__AS_OF_DATE__", str(args.as_of or ""))
-args.output.write_text(template.replace("__HEALTH_RECORDS__", payload), encoding="utf-8")
+output = args.output.resolve()
+with NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False) as stream:
+    temporary = Path(stream.name)
+    try:
+        stream.write(template.replace("__HEALTH_RECORDS__", payload))
+        stream.close()
+        temporary.replace(output)
+    finally:
+        temporary.unlink(missing_ok=True)

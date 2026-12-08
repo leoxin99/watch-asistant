@@ -6,88 +6,56 @@
   <meta name="color-scheme" content="light">
   <title>Garmin · 七日回顾</title>
   <style>
-    :root { color-scheme: light; --ink:#172e30; --muted:#52696a; --line:#d5dfdc; --accent:#17685b; }
-    * { box-sizing:border-box }
-    body { margin:0; background:#f5f7f4; color:var(--ink); font:16px/1.5 "DM Sans","PingFang SC","Microsoft YaHei",sans-serif }
-    main { max-width:1120px; margin:auto; padding:36px 28px 56px }
-    header,.section-head,.nav,.import { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
-    header,.section-head { justify-content:space-between }
-    h1,h2,h3,p,dl,dd { margin:0 }
-    h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.04em }
-    h2 { font-size:22px } h3 { font-size:17px }
-    button,input { font:inherit; color:var(--ink) }
-    button,input[type=date],label[for=file] { border:1px solid #b8cac4; border-radius:8px; padding:7px 12px; background:#fff }
-    button,label[for=file] { cursor:pointer } button:enabled:hover,label[for=file]:hover { background:#e2eee7 }
-    button:disabled { opacity:.45; cursor:default }
-    :focus-visible,input[type=file]:focus-visible + label { outline:3px solid #00857a; outline-offset:2px }
-    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
-    .muted,dt,.import,.hint { color:var(--muted) }
-    .meta,.hint,dt,.import { font-size:14px }
-    #status { color:#8d3425; margin-top:8px }
-    #status:empty { display:none }
-    .section-head { margin:30px 0 14px }
-    .nav { gap:6px } .nav label { font-size:14px; color:var(--muted) }
-    .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
-    .card,.days { background:#fff; border:1px solid var(--line); border-radius:12px }
-    .card { padding:17px 20px; display:flex; flex-direction:column; gap:5px; min-width:0 }
-    .value { font-size:clamp(22px,2.4vw,31px); font-weight:700; letter-spacing:-.035em; font-variant-numeric:tabular-nums }
-    .bars { height:23px; display:flex; align-items:end; gap:4px; margin:4px 0 }
-    .bar { flex:1; border-radius:2px; background:#71a89b }
-    .bar.missing { background:transparent; border-bottom:2px dashed #b8c8bf }
-    .day { display:grid; grid-template-columns:100px 1fr 1fr 1.3fr; gap:16px; padding:16px 20px }
-    .day + .day { border-top:1px solid var(--line) }
-    .day p,.day li { margin-top:3px; overflow-wrap:anywhere }
-    .day ul { list-style:none; margin:0; padding:0 }
-    .day li + li { border-top:1px dashed var(--line); margin-top:6px; padding-top:4px }
-    .day .col-title { color:var(--accent); font-weight:650; font-size:14px }
-    .detail { font-size:14px; color:var(--muted) }
-    .morning { background:#e4eee7; padding:20px; border-radius:12px; border:1px solid #c5d8cc }
-    .morning dl { display:flex; flex-wrap:wrap; gap:16px 32px; margin-top:10px }
-    dd { font-weight:600; font-variant-numeric:tabular-nums }
-    @media (max-width:820px) {
-      .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
-      .day { grid-template-columns:85px 1fr 1fr; gap:10px }
-      .day .workouts { grid-column:2/-1 }
-    }
-    @media (max-width:600px) {
-      main { padding:20px 12px 32px } .card { padding:12px }
-      .section-head { margin-top:22px } .nav { width:100% } .nav label { width:100% }
-      .day { padding:13px; grid-template-columns:1fr 1fr }
-      .day h3,.day .workouts { grid-column:1/-1 }
-      .morning { padding:16px }
+    :root {color-scheme:dark;--bg:#10141b;--panel:#191f29;--line:#303a49;--ink:#edf2f9;--dim:#a9b8cb;--accent:#a9ebbc}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "DM Sans","PingFang SC",system-ui,sans-serif}
+    main{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);max-width:1400px;margin:auto;padding:24px clamp(12px,4vw,54px);gap:14px}
+    h1,h2,h3,p{margin:0} h1{font-size:clamp(23px,4vw,36px);letter-spacing:-.04em} h2{font-size:22px} h3{font-size:16px}
+    header,.nav,.controls,.row-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap} header,.controls,.row-title{justify-content:space-between}
+    button,input,label.import,a{font:inherit;color:inherit} a{color:var(--accent)}
+    button,input[type=date],label.import{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 12px}
+    button,label.import{cursor:pointer} button:hover,label.import:hover{border-color:var(--accent)}
+    button[aria-pressed=true]{background:var(--accent);color:#14281a;border-color:var(--accent);font-weight:700}
+    button:disabled{opacity:.45;cursor:default} :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    #file{width:1px;height:1px;position:absolute;opacity:0} #file:focus-visible+label{outline:2px solid var(--accent)}
+    .muted,small{color:var(--dim)} #status{color:#ffbfa3} #status:empty{display:none}
+    .content{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(0,1.5fr);gap:14px;min-height:0}
+    .pane{min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+    .card,.callout{padding:11px;border:1px solid var(--line);border-radius:10px;background:#141a23}
+    .card strong{display:block;font-size:clamp(18px,3vw,25px);font-variant-numeric:tabular-nums}
+    .bars{height:22px;display:flex;align-items:end;gap:4px;margin:6px 0}.bar{flex:1;border-radius:2px;background:var(--accent)}
+    .bar.missing{background:transparent;border-bottom:1px dashed var(--dim)}
+    .record{width:100%;text-align:left;margin-top:7px;padding:10px 12px;background:#141a23}
+    .record span,.record small{display:block} .record span{font-weight:700}
+    #detail>*+*,.callout>*+*{margin-top:10px}.callout p{color:var(--dim)}
+    dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:0}
+    dt{color:var(--dim);font-size:13px} dd{margin:0;overflow-wrap:anywhere;font-size:16px}
+    details{border:1px solid var(--line);padding:8px 10px;border-radius:8px}summary{cursor:pointer}
+    pre{overflow:auto;max-height:40vh;font-size:12px;tab-size:2}
+    #back,.mobile-analysis{display:none} [hidden]{display:none!important}
+    @media(max-width:720px){
+      main{padding:10px;gap:9px} .content{grid-template-columns:1fr} .pane{padding:12px}
+      header .muted{display:none} button,input[type=date],label.import{padding:5px 8px}
+      #detail{display:none} .mobile-analysis{display:block} .reading #list{display:none} .reading #detail,.reading #back{display:block}
     }
   </style>
 </head>
 <body>
 <main>
-  <header>
-    <div><p class="muted meta">Garmin 健康记录</p><h1>七日回顾</h1></div>
-    <div class="import">
-      <input type="file" id="file" class="sr-only" accept=".json,application/json">
-      <label for="file">导入本地归档</label>
+  <header><div><h1>训练与恢复</h1><p class="muted">Garmin 健康看板</p></div><div>
+    <input type="file" id="file" accept=".json,application/json"><label class="import" for="file">导入本地归档</label>
+  </div></header>
+  <div>
+    <div class="controls">
+      <nav class="nav" aria-label="记录类别" id="tabs"></nav>
+      <div class="nav"><button id="previous" aria-label="上一周">←</button><input type="date" id="end" aria-label="回顾末日"><button id="next" aria-label="下一周">→</button><button id="latest">最近七天</button></div>
     </div>
-  </header>
-  <p id="status" role="status"></p>
-  <section aria-labelledby="period">
-    <div class="section-head">
-      <div><h2 id="period"></h2><p class="muted meta">北京时间 · 七个完整自然日</p></div>
-      <div class="nav">
-        <label for="end">末日</label><input type="date" id="end">
-        <button id="previous" aria-label="上一个七天">←</button>
-        <button id="next" aria-label="下一个七天">→</button>
-        <button id="latest">最近七天</button>
-      </div>
-    </div>
-    <div class="cards" id="cards"></div>
-  </section>
-  <section aria-labelledby="morning-title">
-    <div class="section-head"><h2 id="morning-title">今晨睡眠</h2><span class="muted meta" id="reference"></span></div>
-    <div class="morning" id="morning"></div>
-  </section>
-  <section aria-labelledby="details-title">
-    <div class="section-head"><h2 id="details-title">逐日记录</h2><span class="muted meta">按起床日归入睡眠</span></div>
-    <div class="days" id="days"></div>
-  </section>
+    <p id="status" role="status"></p>
+  </div>
+  <div class="content" id="content">
+    <section class="pane" id="list" aria-labelledby="period"><h2 id="period"></h2><small id="scope"></small><div class="cards" id="cards"></div><div id="items"></div></section>
+    <section class="pane" id="detail" aria-label="记录详情" tabindex="-1"></section>
+  </div>
 </main>
 <script id="records" type="application/json">__HEALTH_RECORDS__</script>
 <script>
@@ -165,85 +133,248 @@ function averageCard(label, series, format) {
   const mean = values.length ? values.reduce((a,b) => a+b, 0) / values.length : null;
   card(label, format(mean), "有效记录 " + values.length + " / 7 天", series);
 }
-function summary(days) {
-  byId("cards").replaceChildren();
-  averageCard("平均睡眠", days.map(d => data.sleep.get(d)?.total_min), minutes);
-  averageCard("日均步数", days.map(d => data.daily.get(d)?.steps),
-              value => number(value == null ? null : Math.round(value), " 步"));
-  const activities = days.flatMap(d => data.activities.get(d) || []);
-  const queried = days.filter(d => data.coverage.has(d)).length;
-  const hasEvidence = queried === 7 || activities.length > 0;
-  card("已记录训练", number(hasEvidence ? activities.length : null," 次"), "已核对 " + queried + " / 7 天");
-  const times = activities.map(a => a.duration_sec).filter(Number.isFinite);
-  const total = times.length || (hasEvidence && !activities.length) ? times.reduce((a,b) => a+b, 0) : null;
-  card("已记录运动时长", duration(total), "含时长 " + times.length + " / " + activities.length + " 次");
+const tabs = [["overview","总览"],["sleep","睡眠"],["strength","力量"],["run","跑步"],["other","其他"]];
+let tab = "overview";
+let selected = null;
+let visibleDays = [];
+const kindOf = a => a.type === "strength_training" ? "strength" : /running|treadmill/i.test(a.type || "") ? "run" : "other";
+const activityName = a => types.get(a.type) || a.type || "未标注类型";
+const mean = values => values.length ? values.reduce((a,b) => a + b,0) / values.length : null;
+function stamp(value) {
+  if (typeof value !== "string") return NaN;
+  const iso = value.replace(" ","T");
+  return Date.parse(/(?:[+-]\d{2}:\d{2}|Z)$/.test(iso) ? iso : iso + "Z") / 1000;
 }
-function morning() {
-  byId("reference").textContent = "起床日 " + reference;
-  const box = byId("morning");
-  box.replaceChildren();
-  const r = data.sleep.get(reference);
-  if (!r) { element(box, "p", "暂无这一天的睡眠记录"); return; }
-  const list = element(box,"dl");
-  for (const [label, value] of [
-    ["实际睡眠",minutes(r.total_min)], ["入睡", r.start?.slice(5,16) ?? "—"],
-    ["醒来",r.end?.slice(5,16) ?? "—"], ["评分",number(r.score," 分")],
-    ["清醒",minutes(r.awake_min)], ["深睡",minutes(r.deep_min)],
-    ["浅睡",minutes(r.light_min)], ["快速眼动",minutes(r.rem_min)]
-  ]) {
-    const item = element(list,"div");
-    element(item,"dt",label); element(item,"dd",value);
+function training(a) {
+  const sets = a.garmin?.fit?.set_mesgs ?? [];
+  const active = sets.filter(s => s.set_type === "active" && Number.isFinite(s.duration));
+  const work = active.length ? active.reduce((n,s) => n+s.duration,0) : null;
+  const start = stamp(a.start_gmt);
+  // A near-end zero-rep blip can be produced by closing an activity after hours of rest.
+  const lastSet = sets.at(-1), finalRest = sets.at(-2);
+  const terminalBlip = lastSet?.set_type === "active" && lastSet.repetitions === 0 &&
+    lastSet.duration > 0 && lastSet.duration <= 3 && finalRest?.set_type === "rest" &&
+    finalRest.duration >= 3600 &&
+    Math.abs(stamp(lastSet.start_time) - stamp(finalRest.start_time) - finalRest.duration) <= 3 &&
+    Math.abs(start + a.elapsed_sec - stamp(lastSet.start_time) - lastSet.duration) <= 10;
+  const strongSets = terminalBlip ? active.filter(set => set !== lastSet) : active;
+  // FIT set timestamps can repeat across a session; start_time carries the actual timeline.
+  const ends = strongSets.map(s => stamp(s.start_time) + s.duration);
+  const last = ends.length && ends.every(Number.isFinite) ? Math.max(...ends) : NaN;
+  const span = last - start;
+  const manual = a.correction?.duration_sec;
+  if (Number.isFinite(manual) && manual > 0 && manual <= a.duration_sec && a.correction?.reason)
+    return {time:manual,work,active,note:"已人工修正 · " + a.correction.reason,corrected:true};
+  const suspicious = kindOf(a) === "strength" && a.duration_sec >= 10800;
+  const tail = a.elapsed_sec - span;
+  const fitCount = a.garmin?.summary?.summaryDTO?.activeSets;
+  if (suspicious && strongSets.length >= 3 && active.length === fitCount &&
+      Number.isFinite(work) && strongSets.every(s => stamp(s.start_time) >= start - 2) &&
+      Number.isFinite(span) && span >= work && span >= 600 && tail >= 3600 && tail >= a.elapsed_sec / 3 &&
+      a.garmin?.fit?.session_mesgs?.length === 1)
+    return {time:span,work:strongSets.reduce((n,s)=>n+s.duration,0),active:strongSets,
+      note:"按 FIT 最后一组可信工作段估算结束，裁去 " + duration(tail) + " 尾段。" +
+        (terminalBlip ? "尾段为长休息，结束时另有不足 3 秒、零次的标记。" : "") +
+        "原记录与逐组数据可在下方核对。",corrected:true};
+  return {time:suspicious ? null : a.duration_sec,work,active,note:suspicious ?
+    "原记录超过 3 小时，待核对结束时间，周训练时长暂不计入。" : ""};
+}
+function closing() {
+  selected = null;
+  byId("content").classList.remove("reading");
+  render();
+}
+function fieldList(parent, pairs) {
+  const dl = element(parent,"dl");
+  for (const [label, value] of pairs) {
+    const item = element(dl,"div");
+    element(item,"dt",label);
+    element(item,"dd",value ?? "—");
   }
 }
-function column(day, label, className) {
-  const col = element(day, "div", null, className);
-  element(col, "div", label, "col-title");
-  return col;
+function rawSources(parent, raw) {
+  element(parent,"h3","佳明原始数据");
+  if (!raw) { element(parent,"p","此记录已有历史摘要，完整源数据待同步。","muted"); return; }
+  const labels = {list:"活动列表字段",summary:"完整摘要",samples:"采样、心率区间与轨迹",fit:"原始 FIT 解码",source_status:"来源状态"};
+  for (const [source,value] of Object.entries(raw)) {
+    if (source === "source_status" && !Object.keys(value).length) continue;
+    const group = element(parent,"details");
+    element(group,"summary",labels[source] || source);
+    group.addEventListener("toggle", () => {
+      if (group.open && !group.querySelector("pre")) element(group,"pre",JSON.stringify(value,null,2));
+    });
+  }
 }
-function showDay(date) {
-  const day = element(byId("days"),"article",null,"day");
-  const heading = element(day,"h3",date.slice(5) + " ");
-  element(heading,"span",weekday.format(new Date(date + "T00:00:00Z")),"detail");
-  const sleep = column(day,"睡眠");
-  const s = data.sleep.get(date);
-  if (s) {
-    element(sleep,"p",minutes(s.total_min));
-    element(sleep,"p",clock(s.start) + " – " + clock(s.end) + " · 评分 " + number(s.score),"detail");
-  } else element(sleep,"p","暂无记录","detail");
-  const daily = column(day,"日常");
-  const d = data.daily.get(date);
-  if (d) {
-    element(daily,"p",number(d.steps," 步"));
-    element(daily,"p","静息心率 " + number(d.resting_hr," 次/分") + " · 压力 " + number(d.stress_avg),"detail");
-  } else element(daily,"p","暂无记录","detail");
-  const rows = data.activities.get(date) || [];
-  const workouts = column(day,"训练" + (rows.length ? " · " + rows.length + " 次" : ""),"workouts");
-  if (!rows.length) {
-    element(workouts,"p",data.coverage.has(date) ? "已核对 · 0 次" : "暂无活动记录 · 未核对","detail");
+function pace(seconds, meters) {
+  if (!(seconds > 0 && meters > 0)) return "—";
+  const perKm = Math.round(seconds * 1000 / meters);
+  return Math.floor(perKm / 60) + "′" + String(perKm % 60).padStart(2,"0") + "″/公里";
+}
+function note(parent, title, body, label, url) {
+  const box = element(parent,"div",null,"callout");
+  element(box,"h3",title); element(box,"p",body);
+  if (url) {const a = element(box,"a",label); a.href=url; a.target="_blank"; a.rel="noopener noreferrer";}
+}
+function showDetail(days = visibleDays) {
+  const parent = byId("detail");
+  parent.replaceChildren();
+  const back = element(parent,"button","← 返回列表"); back.id="back"; back.onclick=closing;
+  if (!selected) {
+    element(parent,"h2","本周分析");
+    const sleep = days.map(d => data.sleep.get(d)).filter(r => r?.total_min > 0);
+    const earlier = [...data.sleep.values()].filter(r => r.date < days[0] && r.total_min > 0)
+      .sort((a,b) => a.date.localeCompare(b.date)).slice(-7);
+    const average = mean(sleep.map(r => r.total_min));
+    const delta = average == null || !earlier.length ? "" :
+      "。较此前 " + earlier.length + " 晚平均" +
+      (average >= mean(earlier.map(r => r.total_min)) ? "多 " : "少 ") +
+      minutes(Math.abs(average - mean(earlier.map(r => r.total_min))));
+    if (tab === "overview" || tab === "sleep")
+      note(parent,"睡眠时长与个人基线",sleep.length ? sleep.length+" 晚的平均睡眠为 "+minutes(average)+delta+"。睡眠短于自身常态时，可回看起床和就寝时间。" : "本周暂无有效睡眠。","AASM 成人睡眠共识","https://doi.org/10.5664/jcsm.4758");
+    if (tab === "overview" || tab === "strength")
+      note(parent,"力量训练负荷","优先比较同动作的工作组、次数和有记录的重量；训练经过时长会混入休息与忘记结束的尾段。选一条记录可核对逐组数据和修正。","ACSM 力量进阶指南","https://doi.org/10.1249/MSS.0b013e3181915670");
+    if (tab === "overview" || tab === "run")
+      note(parent,"跑步有氧强度","比较同路况、相近配速下的持续心率和主观用力。短跑、加速与随后的恢复段要分开看，整场平均心率无法单独定位有氧阈值。","CDC 谈话测试","https://www.cdc.gov/physical-activity-basics/measuring/index.html");
+    if (tab === "other") element(parent,"p","选择一条活动查看原始采样及其摘要。","muted");
     return;
   }
-  const list = element(workouts,"ul");
-  for (const row of rows) {
-    const li = element(list,"li");
-    element(li,"p",clock(row.start_local) + "  " + (types.get(row.type) || row.type || "未标注类型"));
-    element(li,"p","运动 " + duration(row.duration_sec) + " · 距离 " + number(row.distance_m," 米"),"detail");
-    if (/(^|_)running$/.test(row.type) && Number.isFinite(row.duration_sec) && row.duration_sec > 0
-        && Number.isFinite(row.distance_m) && row.distance_m > 0) {
-      const secPerKm = Math.round(1000 * row.duration_sec / row.distance_m);
-      element(li,"p","配速 " + Math.floor(secPerKm / 60) + "′" + String(secPerKm % 60).padStart(2,"0") + "″/公里","detail");
+  const {row,kind} = selected;
+  if (kind === "sleep") {
+    element(parent,"h2",row.date+" 睡眠");
+    const raw = row.garmin?.summary?.dailySleepDTO || row.garmin?.summary;
+    fieldList(parent,[["实际睡眠", minutes(row.total_min)],["入睡",row.start],["醒来",row.end],
+      ["佳明评分",number(row.score)],["清醒",minutes(row.awake_min)],["深睡",minutes(row.deep_min)],
+      ["浅睡",minutes(row.light_min)],["REM",minutes(row.rem_min)],["觉醒次数",number(raw?.awakeCount)],
+      ["平均心率",number(raw?.avgHeartRate," 次/分")],["平均呼吸",number(raw?.averageRespirationValue," 次/分")],
+      ["平均睡眠压力",number(row.avg_sleep_stress)]]);
+    const prior = [...data.sleep.values()].filter(x => x.date < row.date && x.total_min > 0)
+      .sort((a,b) => a.date.localeCompare(b.date)).slice(-7);
+    note(parent,"如何读这一晚",prior.length ? "此前 "+prior.length+" 个有效夜晚平均实际睡眠 "+
+      minutes(mean(prior.map(x => x.total_min)))+"，平均清醒 "+
+      minutes(mean(prior.map(x => x.awake_min).filter(Number.isFinite)))+
+      "。结合入睡、起床和主观恢复评估长期趋势。手表睡眠分期属于设备估算。" :
+      "个人比较需要多个有效夜晚。手表睡眠分期属于设备估算。","AASM 消费级睡眠设备声明","https://doi.org/10.5664/jcsm.7128");
+  } else {
+    const load = training(row);
+    element(parent,"h2",activityName(row));
+    fieldList(parent,[["开始时间",row.start_local],["原计时时长",duration(row.duration_sec)],
+      ["原经过时长",duration(row.elapsed_sec)],["统计采用",duration(load.time)],
+      ["移动时长",duration(row.garmin?.summary?.summaryDTO?.movingDuration)],
+      ["距离",number(row.distance_m," 米")],["平均心率",number(row.avg_hr," 次/分")],["最高心率",number(row.max_hr," 次/分")],
+      ...(kind==="run" ? [["原计时配速",pace(row.duration_sec,row.distance_m)]] : []),
+      ...(kind==="strength" ? [["有效组",number(load.active.length || row.garmin?.summary?.summaryDTO?.activeSets)],
+        ["工作段合计",duration(load.work)]] : [])]);
+    if (load.note) note(parent,"时长质量",load.note);
+    if (kind === "strength" && load.active.length) {
+      element(parent,"h3","FIT 工作组");
+      load.active.forEach((s,i) => element(parent,"p",[
+        "第 "+(i+1)+" 组",duration(s.duration),number(s.repetitions," 次"),number(s.weight," 公斤"),
+        s.category_subtype != null ? "动作编码 "+s.category_subtype : null
+      ].filter(Boolean).join(" · ")));
     }
-    element(li,"p","平均心率 " + number(row.avg_hr," 次/分") + " · 最高 " + number(row.max_hr," 次/分"),"detail");
+    if (kind === "strength" && load.active.length) {
+      const sets = load.active.filter(s => s.repetitions > 0 && s.weight > 0);
+      const kg = sets.reduce((sum,s) => sum + s.repetitions*s.weight,0);
+      note(parent,"有负重记录的训练量",sets.length+" / "+load.active.length+
+        " 组同时有重量和次数"+(sets.length ? "，记录的重量 × 次数合计 "+number(kg," 公斤·次") : "")+
+        "。自重、缺重量的组及动作编码有误的组会影响比较。优先在相同动作和重量口径下观察进展。",
+        "ACSM 力量进阶指南","https://doi.org/10.1249/MSS.0b013e3181915670");
+    }
+    if (kind === "run") {
+      const laps = row.garmin?.fit?.lap_mesgs ?? [];
+      if (laps.length) {
+        element(parent,"h3","设备记录的分段");
+        laps.forEach((lap,i) => element(parent,"p","第 "+(i+1)+" 段 · "+number(lap.total_distance," 米")+
+          " · "+ pace(lap.total_timer_time,lap.total_distance)+" · 平均心率 "+number(lap.avg_heart_rate," 次/分")));
+      }
+      note(parent,"如何读这次强度",row.duration_sec < 900 ?
+        "计时不足 15 分钟，适合回看热身、加速和恢复，单次配速及平均心率不足以校准轻松跑区间。" :
+        "分段对照配速和心率。比较同坡度、相近气温及配速的稳定分段；若没有心率或分段，强度判断依据有限。",
+        "CDC 相对强度","https://www.cdc.gov/physical-activity-basics/measuring/index.html");
+    }
   }
+  if (row.factors && !row.garmin) rawSources(parent,{"历史评分因素":row.factors});
+  else rawSources(parent,row.garmin);
+}
+function openRecord(row,kind,button) {
+  byId("items").querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed","false");
+  button.setAttribute("aria-pressed","true");
+  selected = {row,kind};
+  byId("content").classList.add("reading");
+  showDetail();
+  byId("detail").scrollTop = 0;
+  byId("detail").focus({preventScroll:true});
+}
+function record(parent,row,kind,title,subtitle) {
+  const button = element(parent,"button",null,"record");
+  button.setAttribute("aria-pressed","false");
+  element(button,"span",title); element(button,"small",subtitle);
+  button.onclick = () => openRecord(row,kind,button);
 }
 function render() {
-  const dates = Array.from({length:7}, (_,i) => shift(end,i-6));
-  byId("period").textContent = dates[0] + " — " + end;
+  const days = Array.from({length:7}, (_,i) => shift(end,i-6));
+  visibleDays = days;
+  byId("period").textContent = days[0].slice(5)+" 至 "+end.slice(5);
+  byId("scope").textContent = end.slice(0,4)+" 年 · 七个完整自然日 · 北京时间";
   byId("end").value = end;
   byId("next").disabled = byId("latest").disabled = end === lastFullDay;
-  summary(dates);
-  morning();
-  byId("days").replaceChildren();
-  dates.slice().reverse().forEach(showDay);
+  selected = null;
+  byId("content").classList.remove("reading");
+  byId("cards").replaceChildren();
+  const items = byId("items"); items.replaceChildren();
+  const analysis = element(items,"button","查看本周分析"); analysis.className="mobile-analysis";
+  analysis.onclick = () => {byId("content").classList.add("reading"); byId("detail").scrollTop=0; byId("detail").focus();};
+  if (tab === "overview" || tab === "sleep")
+    averageCard("平均睡眠",days.map(d => data.sleep.get(d)?.total_min),minutes);
+  if (tab === "overview")
+    averageCard("日均步数",days.map(d => data.daily.get(d)?.steps),v => number(v," 步"));
+  if (tab !== "sleep") {
+    const acts = days.flatMap(d => data.activities.get(d) || []).filter(a => tab === "overview" || tab === kindOf(a));
+    const checked = days.filter(d => data.coverage.has(d)).length;
+    const valid = acts.map(a => training(a).time).filter(Number.isFinite);
+    card("已记录活动",number(acts.length || (checked === 7 ? 0 : null)," 次"),"已核对 "+checked+" / 7 天");
+    card("纳入统计时长",duration(valid.length || (!acts.length && checked === 7)
+      ? valid.reduce((a,b) => a+b,0) : null),valid.length+" / "+acts.length+" 次有可用时长");
+  }
+  if (end === lastFullDay && ["overview","sleep"].includes(tab)) {
+    const morning = data.sleep.get(reference);
+    if (morning) record(items,morning,"sleep","今晨睡眠 · "+reference.slice(5),minutes(morning.total_min));
+    else element(items,"small","今晨暂无睡眠记录");
+  }
+  days.slice().reverse().forEach(d => {
+    const section = element(items,"section");
+    const heading = element(section,"h3",d.slice(5)+" "+weekday.format(new Date(d+"T00:00:00Z")));
+    heading.style.marginTop="15px";
+    if (["overview","sleep"].includes(tab)) {
+      const s = data.sleep.get(d);
+      if (s) record(section,s,"sleep","睡眠 · "+minutes(s.total_min),clock(s.start)+" – "+clock(s.end)+" · 评分 "+number(s.score));
+      else element(section,"small","睡眠暂无记录");
+    }
+    if (tab === "overview") {
+      const dail = data.daily.get(d);
+      if (dail) element(section,"p","步数 "+number(dail.steps)+" · 静息心率 "+number(dail.resting_hr)+" · 压力 "+number(dail.stress_avg),"muted");
+    }
+    if (tab !== "sleep") {
+      const rows = (data.activities.get(d) || []).filter(a => tab==="overview" || tab===kindOf(a));
+      if (!rows.length) element(section,"p",data.coverage.has(d) ? "已核对 · 此类活动 0 次" : "活动未核对","muted");
+      for (const a of rows) {
+        const adjusted = training(a);
+        record(section,a,kindOf(a),clock(a.start_local)+" · "+activityName(a),
+          adjusted.note ? (adjusted.corrected ? "修正后 "+duration(adjusted.time) : "时长待核对") : duration(adjusted.time));
+      }
+    }
+  });
+  showDetail(days);
+}
+for (const [id,label] of tabs) {
+  const button = element(byId("tabs"),"button",label);
+  button.setAttribute("aria-pressed",String(id===tab));
+  button.onclick = () => {
+    byId("tabs").querySelector("[aria-pressed=true]").setAttribute("aria-pressed","false");
+    button.setAttribute("aria-pressed","true");
+    tab = id;
+    render();
+  };
 }
 byId("end").max = lastFullDay;
 byId("end").onchange = event => {

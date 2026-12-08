@@ -119,7 +119,17 @@ def merged_archive(archive, records):
                     continue
                 present = {k: v for k, v in normalized.items() if v is not None}
                 if len(present) > 1:
-                    indexed.setdefault(str(present[key]), {}).update(present)
+                    target = indexed.setdefault(str(present[key]), {})
+                    if isinstance(row.get("garmin"), dict):
+                        detail = target.setdefault("garmin", {})
+                        status = {**detail.get("source_status", {}),
+                                  **row["garmin"].get("source_status", {})}
+                        for source, payload in row["garmin"].items():
+                            if source != "source_status" and payload is not None:
+                                detail[source] = payload
+                                status.pop(source, None)
+                        detail["source_status"] = status
+                    target.update(present)
         order = "start_local" if kind == "activities" else "date"
         archive[kind] = sorted(indexed.values(), key=lambda row: row[order])
     # Empty activity results require a daily measurement to establish device coverage.
