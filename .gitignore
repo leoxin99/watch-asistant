@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.env*
+*.json
+*.fit
+*.zip
+*.xml
+*.log
+*.pem
+garmin-key.txt
+private/

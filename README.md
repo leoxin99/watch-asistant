@@ -1,116 +1,82 @@
-# Watch Asistant
+[**简体中文**](README.md)　/　[English](README.en.md)　 · 　[MIT](LICENSE)
 
-Watch Asistant 在你的电脑上直接读取佳明中国站的睡眠、日常和运动数据，合并成个人 JSON 归档，再生成可离线打开的 HTML 看板。看板可以回顾睡眠窗口、个人日常基线、训练时长与心率，以及训练结束至入睡的间隔。
+# Watch Assistant
 
-运行流程是 **Garmin API → 本地取数 → 本地归档 → 本地看板**。GitHub 提供源代码的下载和更新。已经下载源码后，运行时只需访问佳明 API。
+在手机上看这一周睡得怎样、练了多少，以及哪些变化值得回看。每个实例归一个人使用，接入 **Garmin 中国站** 或 **Apple 健康**。看板和统计在自己的服务器上运行。
 
-## 1. 下载源码
+<img src="docs/dashboard.png" alt="合成数据演示，左侧为七日记录，右侧为睡眠、静息心率与关联分析" width="100%">
 
-需要 **Python 3.9 或更新版本**、能访问 `personal.connectapi.garmin.cn` 的网络，以及你自己的 Garmin 中国站个人 API 密钥。脚本仅使用 Python 标准库。
+## 两步在手机上使用
 
-可以在 GitHub 上选择 **Code → Download ZIP**，解压后在终端进入项目目录。装了 Git 也可以克隆。
+需要一台持续在线、安装 Docker 和 Compose v2 的 Linux 主机。先让自己的域名指向它，开放 TCP 80 和 443 供 HTTPS 使用。把下方域名换成你自己的。只想本机试用可跳到[本地运行](#本地运行)。
+
+**1. 在服务器的私人终端初始化。** 佳明用户准备好[中国站个人 API 密钥](https://developer.garmin.com/gc-developer-program/personal/personal-api/)，按隐藏提示输入。Apple 用户把最后一行的 `garmin` 换为 `apple`。
 
 ```sh
 git clone https://github.com/leoxin99/watch-asistant.git
 cd watch-asistant
-python --version
+sh deploy.sh garmin watch.example.com
 ```
 
-如果系统中的命令是 `python3` 或 `py -3`，可替换下文的 `python`。个人 API 用于读取本人的数据。每位使用者都需要自己的佳明账号、密钥和本地归档。[Garmin 个人 API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) · [用途及访问范围](https://developer.garmin.com/gc-developer-program/personal/personal-faq/)
+**2. 在手机上打开脚本显示的 HTTPS 地址。** 用户名为 `watch`，密码由脚本生成，保存在自己的密码管理器中。在 Safari 分享菜单或安卓浏览器菜单中选择「添加到主屏幕」。首次签发证书可能需要几分钟。佳明在北京时间中午取数；首次启动若已过中午就执行当天同步。Apple 用户还需完成下面的一次性授权。
 
-## 2. 在仓库外准备密钥和数据目录
+### Apple Watch 如何自动更新
 
-下方用家目录下的 `watch-assistant-private` 举例。使用有账户访问保护、未配置自动同步到网盘的目录，以便密钥、JSON 和生成的 HTML 都留在这台电脑上。
+Apple Watch 先与 iPhone 上的健康 App 同步。iOS 要求你在手机上授权访问健康数据。自动发送采用第三方 [Health Auto Export](https://help.healthyapps.dev/en/health-auto-export/automations)，部分功能可能需要付费。
 
-macOS / Linux：
+1. 授权所需的睡眠、步数、心率、静息心率及训练。在 Automations 中选择 REST API，使用 POST 和 JSON。地址填 `https://watch.example.com/apple`，请求头 `Authorization` 填 `Bearer 你的上传令牌`。令牌由部署脚本生成，和看板密码分开保存。
+2. 健康指标选择按天汇总、开启 Summarize Data；训练选择 Workouts v2。需要分开导出时建立两条相同地址的规则。建议覆盖近 7 天，先手动运行一次，确认 HTTP 200 和看板日期。后台时机受 iOS、电量、锁屏及设备同步影响。[格式说明](https://help.healthyapps.dev/en/health-auto-export/export-format)
+
+同一设备重复发送时按日期或训练 ID 合并。手动 ZIP 与自动 JSON 的训练标识不同，请选用一种方式或分开存储。苹果原生 ZIP 适合一次性体验。
+
+## 手机上能看到什么
+
+<img align="right" src="docs/mobile.png" alt="手机周报示意，使用合成数据" width="230">
+
+- 点选七日记录或 28 天睡眠柱，查看当晚详情。箭头按周切换，日历可以直接定位。
+- 用前 28 天的个人基线检查近期静息心率。连续三天超过提示线时，显示数值和复查建议。
+- 近 42 天内有至少 21 对有效记录时，显示睡眠时长和起床日静息心率的秩相关及样本数。关联只用于提出可复查的问题。
+- 逐项查看跑步分段和力量工作组。佳明详情受设备和 API 能力影响。忘记关表时，保留原值，并显示长尾估算或待核对状态。
+
+界面当前使用中文。两张截图均为合成数据。[方法与文献](docs/analysis-methods.md) · [异常修正规则](docs/data-quality.md)
+
+<br clear="right">
+
+## 更新时间和数据存放
+
+| 环节 | 实际行为 |
+| --- | --- |
+| 佳明 | 手表先同步至 Garmin Connect。常驻服务每天北京时间 12:00 运行一次，回看 7 个完整日和今晨睡眠，补查停机日期和未解决缺口。当天已启动的轮次不重复抓取。 |
+| Apple | iPhone 发送后写入归档。支持每日汇总睡眠、步数、心率范围、静息心率和 v2 训练。空白日期保持未知。 |
+| 手机 | 页面可见时每 60 秒检查一次服务器归档版本，回到前台也会检查。归档变化后自动重载。 |
+| 隐私 | 数据和配置在 Docker 命名卷 `watch-data` 的 `/data`，采用文件权限保护。HTTPS 加密传输，磁盘与备份加密由主机提供。主机管理员可读取文件。查看者可访问完整历史及可能含位置的运动详情。 |
+
+每台部署只选一个来源，避免两块表或同步到 Apple 健康的佳明副本重复计数。GitHub 存放代码、文档与合成截图。运行无须 OpenAI 密钥、邮件转发或 GitHub Actions。请勿把私人归档、配置或生成的 HTML 上传到公开仓库。若使用 Codex 私人 Page，也会在所选账户的私人空间存储摘要。
+
+## 本地运行
+
+建议使用 Python 3.12。先安装依赖，然后只执行一组数据源命令。默认数据目录为 `~/.watch-assistant`，可用 `WATCH_DIR` 指定仓库外的独立目录。
 
 ```sh
-umask 077
-private_dir="$HOME/watch-assistant-private"
-mkdir -p "$private_dir"
+python -m pip install -r requirements.txt
+# Garmin 中国站
+python watch.py garmin
+python watch.py sync
+python watch.py serve
 ```
 
-Windows PowerShell：
-
-```powershell
-$privateDir = Join-Path $HOME "watch-assistant-private"
-New-Item -ItemType Directory -Path $privateDir -Force | Out-Null
-```
-
-在该目录下用文本编辑器创建 `garmin-key.txt`，只保存你自己的密钥一行。也可以由系统凭据管理器向运行进程提供 `GARMIN_PERSONAL_API_KEY`，此时省略 `--key-file`。将 Windows 目录的访问权限限制在自己的账户内。
-
-## 3. 读取一组已有记录的日期
-
-下面的日期是示例。把 `--sleep` 的值换成你有睡眠记录的**起床日**，把 `--daily` 和 `--activities` 的值换成已有记录的完整自然日。每个选项都可以给多个日期，时区为北京时间。
-
-macOS / Linux：
+或在 iPhone「健康 → 头像 → 导出所有健康数据」保存 ZIP，再运行以下命令。
 
 ```sh
-python garmin_sync.py --key-file "$private_dir/garmin-key.txt" --sleep 2026-01-11 --daily 2026-01-10 --activities 2026-01-10 > "$private_dir/incoming.json"
+python watch.py apple
+python watch.py import /path/to/export.zip
+python watch.py serve
 ```
 
-Windows PowerShell：
+本机打开 `http://127.0.0.1:8787`，账号 `watch`，密码见私有目录的 `config.json` 中的 `password`。ZIP 导入只选来源或设备信息包含 Watch 的样本，晚 18 点起的分期归次日，重叠区间去重。午睡、轮班和多设备记录请复核。所有统计日期以北京时间为主，佳明活动保留设备当地开始时间。本机服务在电脑关机期间暂停。
 
-```powershell
-$keyFile = Join-Path $privateDir "garmin-key.txt"
-$incoming = Join-Path $privateDir "incoming.json"
-python garmin_sync.py --key-file "$keyFile" --sleep 2026-01-11 --daily 2026-01-10 --activities 2026-01-10 | Out-File -Encoding utf8 "$incoming"
-```
+## 维护
 
-若提示认证失败，检查密钥的所属站点，以及这台电脑能否访问佳明中国站。若已输出有效的 `incoming.json`，其中 `records` 是按类型和日期归类的数据，`errors` 列出请求失败的区间。成功读完的日期可以先归档，失败日期可以之后补查。对于睡眠和日常，返回空列表时可在同步完成后复查。训练请求成功但当天为空时，也可能当天没有训练。
-
-## 4. 更新归档并生成看板
-
-macOS / Linux：
-
-```sh
-python update_archive.py "$private_dir/incoming.json" "$private_dir/archive.json"
-python render_report.py "$private_dir/archive.json" "$private_dir/report.html"
-```
-
-Windows PowerShell：
-
-```powershell
-$archive = Join-Path $privateDir "archive.json"
-$report = Join-Path $privateDir "report.html"
-python update_archive.py "$incoming" "$archive"
-python render_report.py "$archive" "$report"
-```
-
-用浏览器打开 `report.html`，在「睡眠」「日常」「训练」之间切换。归档还没有有效记录时，先在 Garmin Connect 确认已同步，然后换一个已有记录的日期重试。生成后的 HTML 内嵌个人记录，请与归档存放在同一个私有目录。
-
-以后重复第 3、4 步即可更新同一份归档。睡眠和日常按日期合并，训练按活动 ID 合并，后一次请求缺少的字段会保留已有值。需要回补时，把遗漏日期加到对应选项里。旧报告可读入已有的可选 `setSessions` 逐组数据。七日界面通过 FIT 读取工作组、分段和采样。
-
-### 七日回顾小组件
-
-直接用浏览器打开源码中的 `weekly.html`，点击「导入本地归档」选择 `archive.json`。页面离线读取文件。也可以把归档嵌入单个 HTML，方便在自己的设备上打开。
-
-```sh
-python render_report.py --weekly "$private_dir/archive.json" "$private_dir/weekly.html"
-```
-
-默认回顾打开页面时北京时间昨天及之前的七个完整自然日，今晨的睡眠单独展示。用日期选择器或左右箭头查看更早的七天。定时生成固定日期的快照时，在命令中增加 `--as-of YYYY-MM-DD`，指定北京起床日。例如取值 `2026-01-11` 时，回顾 1 月 4 日至 10 日，另列 1 月 11 日的睡眠。
-
-小组件复用归档的 `sleep`、`daily`、`activities` 数组。均值只纳入有数值的日期，并显示有效天数。训练按本地开始时间逐项展示，时长默认采用 `duration_sec`，核实的长尾异常按详情中的依据修正。缺项显示「—」，已记录的零值显示为 0。`update_archive.py` 会把成功查询、且有活动或有效日常指标佐证的日期写入可选的 `coverage.activities` 字符串数组。当天无活动且已核对时显示「0 次」；旧归档的空白日期显示「未核对」。整周均无训练时，只有七天全部核对完才显示周合计 0。跑步距离和时长齐全时，页面还会计算每公里配速。在自己的页面中可直接用 iframe 嵌入生成的周报，内嵌归档的 HTML 含个人记录，适合存放在私有目录。
-
-### 同步完整明细
-
-在原同步命令上加 `--details`，即可保留佳明睡眠摘要、活动详情和运动采样。要从原始文件读取力量工作组、跑步分段和其他 FIT 消息，先运行 `python -m pip install garmin-fit-sdk`，并使用 `--details --fit`。更新归档后，用 `render_report.py --weekly` 重新生成看板。点进睡眠或活动后可展开原始数据。原始 FIT 解码和轨迹可能让导出的文件达到数十 MB，请存放在私人目录。
-
-- [数据异常与修正](docs/data-quality.md)
-- [睡眠、力量与跑步分析方法](docs/analysis-methods.md)
-
-## 5. 自动运行与二次开发
-
-- **在自己电脑上跑**。用 macOS 的 launchd、Linux 的 cron 或 Windows 的任务计划程序每天触发一次，将上述三步放进本机脚本。给脚本传入当天起床日和昨天的完整自然日，保留取数失败和仍待设备同步的日期供下次补查。本文的三个命令是手动可复用流程，调度和待补日期可由你的本机脚本管理。设置任务工作目录为项目目录，并使用 Python、仓库外数据目录的绝对路径。准点运行取决于设备是否在线以及系统的休眠设置。
-- **在 Codex Cloud 改代码**。仓库可作为代码检出的来源。Cloud 默认环境是否能无仓库启动取决于入口和工作区是否提供该选项。云机会有独立的文件系统，无法自动读取你电脑上的密钥和数据。若要让云端实际取数，须在云端单独提供私密凭据，并接受个人记录由云端任务处理。数据只留本机时，用匿名测试数据验证云端代码即可。[Codex 云环境](https://learn.chatgpt.com/docs/environments/cloud-environments)
-- **把框架复用到自己的项目**。可 Fork 或下载代码。把新的数据来源接到归档格式上即可复用看板。顶层保留 `sleep`、`daily`、`activities` 三个数组，睡眠和日常用 `date`，训练用 `id` 和 `start_local`。日期用 `YYYY-MM-DD`，本地时间用 `YYYY-MM-DD HH:MM:SS`。睡眠时长字段以分钟记录，训练时长以秒记录。字段转换在 `update_archive.py`，页面在 `report.html`，两者可按需扩展。公开仓库只提交源码和合成测试样本。
-
-## 从 Gmail 中转迁移
-
-1. 先在本机直连取数并生成至少一份报告，核对 Garmin Connect 里同一天的睡眠、日常和训练。
-2. 在旧的日报工具中暂停读取 Gmail 的自动化，避免重复生成日报。
-3. 使用创建旧触发器的 Google 账号进入 [Apps Script 触发器](https://script.google.com/home/triggers)，删除旧同步项目里定时读取 Garmin 并发邮件的触发器。回到项目的「执行记录」，核对后续发信是否已停止。
-4. 确认旧脚本无其他用途后，在 Apps Script 项目设置的脚本属性里清理该项目保存的旧凭据和收件配置。Gmail 连接仍被其他任务使用时可以保留。历史邮件可以按自己的归档需要处理。
-
-[Google Apps Script 可安装触发器说明](https://developers.google.com/apps-script/guides/triggers/installable)
+- 检查状态用 `docker compose ps` 和 `docker compose logs --tail 30 watch`。出现部分待补时，可在服务器上查看 `/data/archive.json` 的 `sync.pending`。失败的日期进入下轮。主机中午停机，到次日中午补查。
+- 更新前备份卷，执行 `git pull --ff-only` 和 `docker compose up -d --build`。普通重启用 `docker compose restart`。现有配置会保留。删除卷会清空其中的数据和凭据。
+- 原有离线脚本、FIT 参数、Windows 使用方式和 Gmail 迁移见[本地指南](docs/local-guide.zh.md)。

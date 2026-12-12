@@ -1,0 +1,3 @@
+{$WATCH_DOMAIN} {
+    reverse_proxy watch:8787
+}

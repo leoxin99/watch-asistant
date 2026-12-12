@@ -22,3 +22,19 @@
 - [shadcn/ui 4.24.1](https://github.com/shadcn-ui/ui/releases/tag/shadcn%404.24.1)
 - [Radix Primitives](https://github.com/radix-ui/primitives)
 - [Recharts v3.11.3](https://github.com/recharts/recharts/releases/tag/v3.11.3)
+
+## 个人基线与探索性分析
+
+**静息心率观察提示。** 最近三个自然日都要有正数读数。候选基线使用这三天之前的 28 天，至少有 14 个有效日。令 M 为中位数，MAD 为读数与 M 之差绝对值的中位数。三天均达到 M + max(5, 3 × 1.4826 × MAD) 才显示升高提示。5 次/分的下限防止读数过于集中时产生过多提示。固定窗口、连续三日、倍数和下限都是软件启发式规则，尚未经过预测疾病或运动损伤的临床验证。数字随佩戴方式、睡眠、疾病、药物和设备算法变化。
+
+**睡眠和静息心率。** 对所选末日往前 42 天按起床日配对，剔除缺测和非正数，至少 21 对才计算 Spearman ρ。并列值使用平均秩，任一变量无变化则不计算。界面以绝对值 0.3 作为措辞分界。重复测量可能存在自相关、季节趋势和混杂，两指标也可能来自同一夜间采样。结果描述个人记录，避免据此推断因果或安排治疗。没有进行显著性检验。
+
+**训练数据。** 周跑步配速用有有效距离和计时的总秒数除以总公里数。运动手表的能耗、腕式心率和分期准确度因运动、机型与使用条件而异。强度变化时检查原始分段，并结合主观感受复核。
+
+### 延伸研究
+
+- Chinoy 等，2021，七款消费睡眠追踪设备与多导睡眠监测对照。对清醒和具体分期的识别随设备而异。单晚深睡偏低需要多晚复核。[Sleep](https://doi.org/10.1093/sleep/zsaa291)
+- Fuller 等，2020，商业穿戴设备计步、能耗与心率测量的系统综述。跨型号和运动条件的误差不同，尤其要谨慎解释热量。[JMIR mHealth and uHealth](https://doi.org/10.2196/18694)
+- Soligard 等，2016，IOC 运动负荷与受伤风险共识。训练负荷应结合适应过程、恢复与既往情况，单一阈值难以判断个人受伤风险。[BJSM](https://doi.org/10.1136/bjsports-2016-096581)
+- Spearman，1904，秩相关方法的原始研究。[The American Journal of Psychology](https://doi.org/10.2307/1412159)
+- NIST 对中位数绝对偏差等离散程度指标的说明。[Measures of Scale](https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm)
