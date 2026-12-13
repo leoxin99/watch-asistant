@@ -6,6 +6,19 @@ Review sleep, exercise and changes in resting heart rate on a phone. Each instal
 
 <img src="docs/dashboard.png" alt="Synthetic seven-day activity log, sleep chart and personal baseline" width="100%">
 
+## Visit the aurora cabin
+
+[Download this project as a ZIP](https://github.com/leoxin99/watch-asistant/archive/refs/heads/main.zip), extract it, then open **`fjord/index.html`** in a WebGL browser. The two travellers have simulated records. The game works offline without setup or API credentials.
+
+<p><img src="fjord/cabin.webp" width="49%" alt="Two travellers wearing watches, a holographic display and a ginger cat by the stove"> <img src="fjord/harbor.webp" width="49%" alt="A white folded roof and a fishing boat under the aurora"></p>
+
+- Tap a traveller, watch or the centre projector to browse days and seven-day trends. Tap the floor to move, drag to orbit and pinch to zoom. Pet the cat and look for three golden stars across both scenes.
+- Open 档案 (records) to import your Watch Assistant `archive.json`. The second traveller can display a different file. Both are visible to anyone with access to the open window. Local imports and renames reset on reload.
+- For current readings on a phone, deploy the private service below. Add `https://your-host/fjord` to the home screen. Opening the projection, returning to the foreground or selecting refresh reads the stored summary under the dashboard's existing access protection. Only the first slot updates automatically. Full details stay on the original dashboard.
+- To share a single offline demo file, run `python fjord.py ../Tromso.html` from the project root. Rename it to `index.html` for static hosting. Never publish a personal snapshot.
+
+[Personal snapshots, compact JSON and privacy](docs/fjord.md) · [Choosing a host and setting up Cloudflare DNS (Chinese)](docs/hosting.zh.md)
+
 ## Two steps to a phone dashboard
 
 Use an always-on Linux host with Docker and Compose v2. Point a domain to the host and allow inbound TCP 80 and 443 for HTTPS. Substitute your hostname below. For a laptop trial, see [Local use](#local-use).
@@ -48,7 +61,7 @@ Both screenshots use synthetic data. [Methods and papers](docs/analysis-methods.
 | --- | --- |
 | Garmin | Sync to Garmin Connect first. The server runs once daily at 12:00 Beijing time, covering seven complete days, today's sleep, missed dates and outstanding gaps. A started day is skipped on restart. |
 | Apple | The iPhone pushes daily sleep, steps, heart rate range, resting heart rate and v2 workouts. Missing dates remain unknown. |
-| Phone | The visible page checks the server version every minute and on return to the foreground. A change reloads the dashboard. |
+| Weekly dashboard | The visible page checks the server version every minute and on return to the foreground. A change reloads the dashboard. |
 | Storage | Configuration and health records reside under `/data` in the private `watch-data` Docker volume. HTTPS protects transit. Use host disk and backup encryption for storage. Host administrators can read the files. Viewers can access full history and potentially location traces. |
 
 Choose a single source per installation to avoid counting mirrored workouts twice. GitHub hosts source, documentation and synthetic screenshots. The service needs no OpenAI API key, email relay or GitHub Actions. Keep private configuration, exports and generated HTML out of public repositories. Optional Codex private Pages store summaries in the selected account.

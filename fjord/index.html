@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<!--
+MIT License
+
+Copyright (c) 2026 leoxin99
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1b35">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="cabin-icon.png">
+<link rel="apple-touch-icon" href="cabin-icon.png">
+<!-- private-manifest -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="极光小屋">
+<meta name="referrer" content="no-referrer">
+<title>极光小屋 · Tromsø</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="world" tabindex="0" aria-label="三维极光小屋。轻点地面走动，拖动旋转视角，双指缩放。"></canvas>
+  <div id="vignette"></div>
+  <div id="pins"></div>
+  <header>
+    <div class="brand glass">
+      <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="#0e425a" stroke="#71fbde" stroke-opacity=".42"/>
+        <path d="M6 32L19 12L27 24L32 17L43 32Z" fill="#94ffe4"/>
+        <path d="M13 28L19 19L22 24L19 23L17 26L16 24ZM26 30L32 21L36 27L32 25L30 28L29 26Z" fill="#0a455e"/>
+        <path d="M13 35Q19 33 24 35T35 35M19 39H29" fill="none" stroke="#aeeaff" stroke-linecap="round"/>
+        <path d="M31 6L32 10L36 11L32 12L31 16L30 12L26 11L30 10Z" fill="#ffdd8a"/>
+      </svg>
+      <div><h1>极光小屋</h1><span>TROMSØ &nbsp; 69° N</span></div>
+    </div>
+    <div id="tools" class="glass">
+      <button id="day" data-icon="sun" aria-label="切换晨光" title="切换晨光"></button>
+      <button id="audio" data-icon="silent" aria-label="开启音乐" title="开启音乐"></button>
+      <button id="expand" data-icon="expand" aria-label="全屏" title="全屏"></button>
+      <button id="help" data-icon="help" aria-label="玩法与设置" title="玩法与设置"></button>
+    </div>
+  </header>
+  <button id="quest" class="glass" title="寻找三颗星星"><span data-icon="star"></span><span id="count">0 / 3</span></button>
+  <div id="message" class="glass" role="status" hidden></div>
+  <nav class="glass" aria-label="小屋导航">
+    <button id="home" data-icon="home" aria-pressed="true">小屋</button>
+    <button id="bay" data-icon="bay" aria-pressed="false">海湾</button>
+    <button id="health" data-icon="heart">健康投影</button>
+    <button id="files" data-icon="data">档案</button>
+  </nav>
+  <section id="fallback" class="glass" hidden><h2>这里需要 WebGL</h2><p>请用开启硬件加速的 Safari、Chrome 或 Edge 打开。你仍可以用下方的健康投影和档案浏览记录。</p></section>
+  <noscript>需要开启 JavaScript 才能进入小屋。</noscript>
+</main>
+<dialog id="panel" class="glass" aria-labelledby="heading">
+  <div class="panel-head"><div><div class="eyebrow" id="kicker"></div><h2 id="heading"></h2></div>
+  <button id="close" data-icon="close" aria-label="关闭"></button></div>
+  <div id="content"></div>
+</dialog>
+<script id="settings" type="application/json">{"mode":"demo"}</script>
+<script src="vendor/three.min.js"></script>
+<script src="health.js"></script>
+<script src="world.js"></script>
+</body>
+</html>

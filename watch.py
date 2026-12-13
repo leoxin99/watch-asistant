@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from apple import apple_export, import_apple
+from fjord import standalone, summary
 from update_archive import CHINA_TIME, KINDS, daily_row, sleep_row, merged_archive, write_archive
 
 ROOT = Path(__file__).resolve().parent
@@ -139,7 +140,8 @@ def application(config):
             headers = [("Content-Type", mime), ("Cache-Control", "private, no-store"),
                        ("Referrer-Policy", "no-referrer"), ("X-Content-Type-Options", "nosniff"),
                        ("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; "
-                        "style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")]
+                        "style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; "
+                        "manifest-src 'self'; frame-ancestors 'none'")]
             respond(code, headers + list(extra))
             return [body]
         path = env["PATH_INFO"]
@@ -166,14 +168,27 @@ def application(config):
             return reply("405 Method Not Allowed")
         if path == "/version":
             return reply("200 OK", str(ARCHIVE.stat().st_mtime_ns if ARCHIVE.exists() else 0).encode())
-        if path != "/":
+        if path == "/cabin-icon.png":
+            return reply("200 OK", (ROOT / "fjord" / "cabin-icon.png").read_bytes(), "image/png")
+        if path == "/fjord.webmanifest":
+            manifest = {"name": "极光小屋 · Tromsø", "short_name": "极光小屋", "start_url": "/fjord",
+                        "display": "standalone", "theme_color": "#0a1b35", "background_color": "#0a1b35",
+                        "icons": [{"src": "/cabin-icon.png", "type": "image/png", "sizes": "512x512"}]}
+            return reply("200 OK", json.dumps(manifest).encode(), "application/manifest+json")
+        if path == "/fjord.json":
+            return reply("200 OK", json.dumps(summary(load()), ensure_ascii=False).encode(), "application/json")
+        if path not in ("/", "/fjord"):
             return reply("404 Not Found")
         version = ARCHIVE.stat().st_mtime_ns if ARCHIVE.exists() else 0
         data = load()
         data["version"] = str(version)
         data["provider"] = config["source"]
-        template = (ROOT / "weekly.html").read_text(encoding="utf-8")
-        page = template.replace("__HEALTH_RECORDS__", json.dumps(data).replace("<", r"\u003c")).encode()
+        if path == "/fjord":
+            page = standalone([data], names=("我", "伙伴", "小橘"), live=True).encode()
+        else:
+            template = (ROOT / "weekly.html").read_text(encoding="utf-8")
+            template = template.replace("<!-- private-game -->", '<a class="import" href="/fjord">极光小屋</a>')
+            page = template.replace("__HEALTH_RECORDS__", json.dumps(data).replace("<", r"\u003c")).encode()
         if "gzip" in env.get("HTTP_ACCEPT_ENCODING", ""):
             return reply("200 OK", gzip.compress(page, 4), "text/html; charset=utf-8",
                          [("Content-Encoding", "gzip"), ("Vary", "Accept-Encoding")])

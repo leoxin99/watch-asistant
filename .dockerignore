@@ -2,3 +2,14 @@
 !*.py
 !requirements.txt
 !weekly.html
+fjord/**
+!fjord/index.html
+!fjord/style.css
+!fjord/health.js
+!fjord/world.js
+!fjord/vendor/three.min.js
+!fjord/vendor/THREE-LICENSE.txt
+!fjord/cabin-icon.png
+!fjord/companion.html
+!fjord/cabin.webp
+!fjord/harbor.webp
