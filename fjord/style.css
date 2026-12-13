@@ -151,3 +151,114 @@ button.pin:enabled:hover {background:#16425a}
 button.pin.star:enabled:hover {background:none;filter:brightness(1.25)}
 .pin[data-kind="person"],.pin[data-kind="cat"] {max-width:min(28vw,132px);overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.pin[data-kind="console"]{display:none}}
+/* Time controls, physical volumes, and a skippable arrival. */
+#day {border-radius:21px!important;width:auto!important;padding:0 13px;gap:7px;background:#92e9db14;color:var(--mint)}
+#day .icon {width:19px}
+#oslo {font-size:.96rem;letter-spacing:.04em;font-weight:650}
+#trip {position:absolute;inset:0;display:flex;align-items:start;justify-content:center;color:white;pointer-events:auto;
+  background:linear-gradient(180deg,#021638b0,transparent 28%,transparent 72%,#0215307d);z-index:7}
+#game.flying :is(nav,header,#quest,#pins,#message) {visibility:hidden}
+.travel {width:min(330px,80%);position:relative;margin-top:max(5vh,env(safe-area-inset-top));text-align:center;text-shadow:0 2px 10px #0009}
+.travel .overline {font-size:12px;color:var(--mint);letter-spacing:.16em;font-weight:660}
+.route {display:flex;gap:19px;align-items:center;font:740 clamp(24px,4.4vw,34px)/1.75 system-ui,sans-serif}
+.arc {border-bottom:2px dashed #fff9;flex:1;position:relative}
+#progress {position:absolute;translate:-50% -50%;transform:rotate(45deg);filter:drop-shadow(0 1px 5px #062844)}
+#progress svg {color:#a0ffea;fill:#045b6d;width:25px;height:25px}
+.travel p {font-size:15px;letter-spacing:.18em}
+#skip {position:absolute;bottom:max(5vh,env(safe-area-inset-bottom));right:max(var(--pad),env(safe-area-inset-right));padding:8px 16px;border-radius:30px}
+#skip .icon {width:16px}
+#content .destination {background:linear-gradient(140deg,#30796e77,#0f365671)}
+.destination h3,.bookmark h3 {font-size:1.3rem;margin:3px 0 7px}
+.volumes,.looks,.paces {display:grid;gap:6px;margin:15px 0 8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.volumes button {grid-column:span 2;display:flex;flex-direction:column;gap:2px;padding:9px 2px;
+  border:1px solid var(--edge);border-left:5px solid var(--binding);background:var(--plate)}
+.volumes button[aria-pressed=true] {border-color:var(--binding);color:var(--binding);background:#7ce9e613}
+.volumes button small {font-size:.72rem;letter-spacing:.15em}
+#content .bookmark {padding:16px}
+.launch {display:flex;gap:9px;align-items:center;width:fit-content;max-width:100%;font-size:1rem;color:var(--mint);text-underline-offset:4px;min-height:44px}
+.launch span {word-break:break-all}
+.url {width:100%;min-width:0;line-height:1.4;border-radius:12px;font-size:16px;padding:10px;background:#061b2c;border:1px solid var(--edge)}
+.bookmark-form {display:flex;gap:7px;margin-top:12px}
+.bookmark-form button {min-width:72px}
+.bookmark p.note:empty {display:none}
+.book-io button {flex:1;background:var(--plate);border:1px solid var(--edge);padding:0 6px}
+.looks {grid-template-columns:repeat(3,1fr);margin:0 0 16px}
+.looks button,.paces button {background:var(--plate);border:1px solid var(--edge);font-size:.89rem;min-height:41px;color:#c7ddea}
+.looks button[aria-pressed=true],.paces button[aria-pressed=true] {background:#59e1d31d;color:var(--mint);border-color:#70eed6a8}
+.solar {padding:14px 18px 13px;background:#061e36ad;border:1px solid var(--edge);border-radius:20px}
+.solar b {font-size:1.875rem;color:white;font-weight:600}
+.solar strong {color:var(--amber)}
+.solar .date-picker {font-size:1rem}
+.solar canvas {display:block;width:100%;height:70px;margin:8px 0}
+.solar input[type=range] {width:100%;height:24px;accent-color:var(--mint);margin:0;display:block}
+.solar p {color:var(--ink);margin-top:5px}
+.solar-caption {font-size:.8rem}
+.paces {grid-template-columns:.7fr 1fr 1.21fr 1.12fr}
+.paces button {font-size:.82rem}
+#game:has(+ dialog[open]) #pins {display:none}
+#game:has(+ dialog[open]) :is(nav,#quest,header){visibility:hidden}
+dialog:is([data-view=health],[data-view=sky],[data-view=library])::backdrop {background:linear-gradient(90deg,transparent 38%,#01162c40)}
+@media(min-width:841px),(orientation:landscape) and (min-width:601px){
+  dialog.glass {width:min(446px,46vw)}
+}
+@media(max-width:840px) and (orientation:portrait) {
+  dialog.glass {inset:auto 0 0 0;width:100%;max-width:100vw;border-radius:26px 26px 0 0;max-height:86%;border-bottom:0}
+  dialog:is([data-view=health],[data-view=library],[data-view=sky]) {max-height:58dvh}
+  dialog:is([data-view=health],[data-view=library],[data-view=sky])::backdrop {background:linear-gradient(180deg,#02153405,transparent 40%,#01162c84)}
+  .panel-head {padding:13px 17px 9px}
+  .eyebrow {font-size:.68rem}
+  .panel-head h2 {font-size:1.21rem}
+  .solar {padding:9px 13px}
+  .solar canvas {height:52px;margin:2px 0}
+  .looks {margin-bottom:8px}
+  .paces {margin-top:10px}
+  .volumes {grid-template-columns:repeat(4,1fr);margin-top:8px}
+  .volumes button {grid-column:span 1;font-size:.86rem}
+  .volumes button:nth-last-child(2):first-child,.volumes button:first-child:nth-last-child(2)~button {grid-column:span 2}
+  .volumes button small {font-size:.61rem;letter-spacing:.1em}
+}
+@media(max-width:600px) {
+  .brand span{letter-spacing:.045em;font-size:.56rem}
+  .brand h1 {font-size:.92rem}
+  #day {padding:0 8px;gap:4px} #day .icon{width:16px}
+  #oslo {font-size:.84rem;letter-spacing:0}
+  #tools svg {width:20px}
+  #tools button {width:33px}
+  nav button {padding:0 3px;font-size:.76rem}
+  dialog.glass {max-height:84vh}
+  dialog:is([data-view=health],[data-view=library],[data-view=sky]) {max-height:58vh;max-height:58dvh}
+}
+@media(max-width:396px){#expand {display:none}}
+@media(max-width:355px){.brand div {display:none}.brand {padding:6px;border-radius:50%}.solar b{font-size:1.45rem}.paces button{font-size:.74rem}.volumes button{font-size:.79rem}}
+@media(max-height:420px) and (orientation:landscape){.travel{margin-top:12px}.travel .overline{display:none}.travel p{font-size:.78rem}.route{font-size:1.23rem}}
+
+
+.exhibit .brand span {font-size:.75rem;letter-spacing:.06em;color:var(--amber)}
+@media(max-width:600px){
+  .exhibit .brand span {letter-spacing:0;font-size:.68rem}
+  .brand span {font-size:.65rem}
+  nav button {font-size:.875rem}
+  .volumes button small {font-size:.6875rem}
+  .pin {font-size:.875rem}
+  .paces button {font-size:.875rem}
+  #quest {font-size:.875rem}
+  #oslo {font-size:.875rem}
+}
+@media(max-width:380px){
+  #tools button {width:32px}
+  .brand {padding:6px}
+  nav button {padding:0 1px;font-size:.8125rem}
+}
+
+#postcard {position:fixed;inset:0;background-position:center;background-size:cover}
+.still-room {background-image:url("cabin.webp")}
+.still-sea {background-image:url("harbor.webp")}
+#fallback {top:auto;bottom:max(115px,17vh);transform:translateX(-50%);padding:17px 21px}
+#fallback h2 {font-size:1.1rem}
+#fallback p {font-size:.94rem;margin-top:5px}
+@media(max-height:460px){#fallback{bottom:66px;padding:10px 14px}#fallback p{font-size:.875rem}}
+.pin[data-kind="cat"]:after{top:-6px;bottom:auto;transform:translateX(-50%) rotate(180deg)}
+
+#return-to-project{position:absolute;top:calc(max(var(--pad),env(safe-area-inset-top)) + 76px);right:max(var(--pad),env(safe-area-inset-right));color:var(--ink);text-decoration:none;font-size:.9rem;padding:9px 15px;border-radius:24px}
+#game.flying #return-to-project, #game:has(+ dialog[open]) #return-to-project{visibility:hidden}
+@media(max-width:600px){#return-to-project{top:calc(max(var(--pad),env(safe-area-inset-top)) + 61px);padding:7px 11px}}

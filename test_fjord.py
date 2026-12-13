@@ -83,6 +83,69 @@ class FjordTest(unittest.TestCase):
         self.assertIn("three.js authors", html)
         self.assertLess(len(html.encode()), 1024 * 1024)
 
+    def test_exhibition_cannot_contain_personal_profiles(self):
+        html = fjord.standalone(exhibit=True)
+        settings = embedded(html)
+        self.assertEqual(settings["mode"], "demo")
+        self.assertTrue(settings["exhibit"])
+        self.assertEqual(settings["records"], [])
+        self.assertEqual(settings["names"], list(fjord.DEFAULT_NAMES))
+        self.assertNotIn("exhibit", embedded(fjord.standalone()))
+        with self.assertRaises(ValueError):
+            fjord.standalone([sample()], exhibit=True)
+        with self.assertRaises(ValueError):
+            fjord.standalone(names=["Person A", "B", "C"], exhibit=True)
+        with self.assertRaises(ValueError):
+            fjord.standalone(live=True, exhibit=True)
+
+    def test_local_materials_and_webgl_fallbacks_are_bundled(self):
+        html = fjord.standalone()
+        self.assertIn("const AuroraSky", html)
+        self.assertIn("function makeArrival", html)
+        self.assertIn("function makeInstruments", html)
+        self.assertIn("window.AuroraCabin", html)
+        self.assertEqual(html.count('url("data:image/webp;base64,'), 2)
+        self.assertNotIn('url("cabin.webp")', html)
+        self.assertNotIn("localStorage.", html)
+
+    def test_portfolio_export_uses_exactly_seven_known_public_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "site"
+            args = [sys.executable, str(fjord.ROOT / "fjord.py"), str(out), "--format", "site"]
+            for extra in (["--archive", "unknown.json"], ["--names", "A", "B", "C"]):
+                result = subprocess.run(args + extra, capture_output=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertFalse(out.exists())
+            subprocess.run(args, check=True)
+            expected = {"index.html", "play.html", "icon.png", "poster-h.webp", "poster-v.webp",
+                        "loop-h.mp4", "loop-v.mp4"}
+            self.assertEqual({m.name for m in out.iterdir()}, expected)
+            settings = embedded((out / "play.html").read_text("utf-8"))
+            self.assertTrue(settings["exhibit"])
+            self.assertEqual(settings["records"], [])
+            index = (out / "index.html").read_text("utf-8")
+            for leaf in expected - {"index.html"}:
+                self.assertIn(leaf, index)
+            for key in ("h", "v"):
+                data = (out / f"loop-{key}.mp4").read_bytes()
+                self.assertEqual(data[4:8], b"ftyp")
+                self.assertLess(data.index(b"moov"), data.index(b"mdat"))
+            marker = out / "marker"
+            marker.write_bytes(b"unchanged")
+            self.assertEqual(subprocess.run(args, capture_output=True).returncode, 2)
+            self.assertEqual(marker.read_bytes(), b"unchanged")
+
+    def test_cli_can_only_export_anonymous_portfolio(self):
+        with tempfile.TemporaryDirectory() as td:
+            dest = Path(td) / "exhibit.html"
+            args = [sys.executable, str(fjord.ROOT / "fjord.py"), str(dest), "--exhibit"]
+            result = subprocess.run(args + ["--archive", str(Path(td) / "not-a-file")],
+                                    capture_output=True, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(dest.exists())
+            subprocess.run(args, check=True)
+            self.assertEqual(embedded(dest.read_text("utf-8"))["records"], [])
+
     def test_private_snapshot_and_script_escaping(self):
         data = sample()
         attack = "</script><img src=x onerror=alert(1)>"

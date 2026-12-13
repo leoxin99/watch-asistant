@@ -39,6 +39,7 @@ SOFTWARE.
 </head>
 <body>
 <main id="game">
+  <div id="postcard" aria-hidden="true"></div>
   <canvas id="world" tabindex="0" aria-label="三维极光小屋。轻点地面走动，拖动旋转视角，双指缩放。"></canvas>
   <div id="vignette"></div>
   <div id="pins"></div>
@@ -51,10 +52,11 @@ SOFTWARE.
         <path d="M13 35Q19 33 24 35T35 35M19 39H29" fill="none" stroke="#aeeaff" stroke-linecap="round"/>
         <path d="M31 6L32 10L36 11L32 12L31 16L30 12L26 11L30 10Z" fill="#ffdd8a"/>
       </svg>
-      <div><h1>极光小屋</h1><span>TROMSØ &nbsp; 69° N</span></div>
+      <div><h1>极光小屋</h1><span>TROMSØ &nbsp; 69°39′ N</span></div>
     </div>
     <div id="tools" class="glass">
-      <button id="day" data-icon="sun" aria-label="切换晨光" title="切换晨光"></button>
+      <button id="day" data-icon="sun" aria-label="特罗姆瑟时间与四季" title="时间与四季"><span id="oslo">20:15</span></button>
+      <button id="flight" data-icon="plane" aria-label="航线与目的地" title="航线与目的地"></button>
       <button id="audio" data-icon="silent" aria-label="开启音乐" title="开启音乐"></button>
       <button id="expand" data-icon="expand" aria-label="全屏" title="全屏"></button>
       <button id="help" data-icon="help" aria-label="玩法与设置" title="玩法与设置"></button>
@@ -66,9 +68,17 @@ SOFTWARE.
     <button id="home" data-icon="home" aria-pressed="true">小屋</button>
     <button id="bay" data-icon="bay" aria-pressed="false">海湾</button>
     <button id="health" data-icon="heart">健康投影</button>
+    <button id="library" data-icon="book">书架</button>
     <button id="files" data-icon="data">档案</button>
   </nav>
-  <section id="fallback" class="glass" hidden><h2>这里需要 WebGL</h2><p>请用开启硬件加速的 Safari、Chrome 或 Edge 打开。你仍可以用下方的健康投影和档案浏览记录。</p></section>
+  <section id="fallback" class="glass" hidden><h2>静态漫游</h2><p>当前设备没有开启 WebGL，可切换小屋和海湾照片，也能打开健康投影和书架。开启浏览器硬件加速后可进入三维场景。</p></section>
+  <section id="trip" hidden>
+    <div class="travel"><span class="overline">N O R G E &ensp; / &ensp; 69°39′ N</span>
+      <div class="route"><b>家</b><span class="arc"><span data-icon="plane" id="progress"></span></span><b>Tromsø</b></div>
+      <p>飞往特罗姆瑟</p>
+    </div>
+    <button id="skip" class="glass">跳过入场</button>
+  </section>
   <noscript>需要开启 JavaScript 才能进入小屋。</noscript>
 </main>
 <dialog id="panel" class="glass" aria-labelledby="heading">
@@ -78,7 +88,12 @@ SOFTWARE.
 </dialog>
 <script id="settings" type="application/json">{"mode":"demo"}</script>
 <script src="vendor/three.min.js"></script>
+<script src="solar.js"></script>
+<script src="coast.js"></script>
+<script src="flight.js"></script>
 <script src="health.js"></script>
+<script src="objects.js"></script>
+<script src="terminal.js"></script>
 <script src="world.js"></script>
 </body>
 </html>

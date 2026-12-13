@@ -13,3 +13,8 @@ fjord/**
 !fjord/companion.html
 !fjord/cabin.webp
 !fjord/harbor.webp
+!fjord/solar.js
+!fjord/coast.js
+!fjord/flight.js
+!fjord/objects.js
+!fjord/terminal.js

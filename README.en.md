@@ -6,18 +6,30 @@ Review sleep, exercise and changes in resting heart rate on a phone. Each instal
 
 <img src="docs/dashboard.png" alt="Synthetic seven-day activity log, sleep chart and personal baseline" width="100%">
 
-## Visit the aurora cabin
+## Aurora Cabin · From watch to workspace
 
-[Download this project as a ZIP](https://github.com/leoxin99/watch-asistant/archive/refs/heads/main.zip), extract it, then open **`fjord/index.html`** in a WebGL browser. The two travellers have simulated records. The game works offline without setup or API credentials.
+[Download this project as a ZIP](https://github.com/leoxin99/watch-asistant/archive/refs/heads/main.zip), extract it and open **`fjord/index.html`**. Fly over the fjord in Tromsø, Norway. Tap a watch inside the cabin to project a week of readings. Both travellers use simulated records. No installation, account or API key is required.
 
-<p><img src="fjord/cabin.webp" width="49%" alt="Two travellers wearing watches, a holographic display and a ginger cat by the stove"> <img src="fjord/harbor.webp" width="49%" alt="A white folded roof and a fishing boat under the aurora"></p>
+<img src="docs/projection.webp" width="100%" alt="The holographic display shows simulated sleep, steps, resting heart rate and a seven-day chart">
 
-- Tap a traveller, watch or the centre projector to browse days and seven-day trends. Tap the floor to move, drag to orbit and pinch to zoom. Pet the cat and look for three golden stars across both scenes.
-- Open 档案 (records) to import your Watch Assistant `archive.json`. The second traveller can display a different file. Both are visible to anyone with access to the open window. Local imports and renames reset on reload.
-- For current readings on a phone, deploy the private service below. Add `https://your-host/fjord` to the home screen. Opening the projection, returning to the foreground or selecting refresh reads the stored summary under the dashboard's existing access protection. Only the first slot updates automatically. Full details stay on the original dashboard.
-- To share a single offline demo file, run `python fjord.py ../Tromso.html` from the project root. Rename it to `index.html` for static hosting. Never publish a personal snapshot.
+<p><img src="fjord/harbor.webp" width="49%" alt="A waterfront cabin with a folded white roof inspired by the Arctic Cathedral"> <img src="fjord/cabin.webp" width="49%" alt="Two travellers, a ginger cat, a projection console and a bookcase"></p>
 
-[Personal snapshots, compact JSON and privacy](docs/fjord.md) · [Choosing a host and setting up Cloudflare DNS (Chinese)](docs/hosting.zh.md)
+- **Explore a week.** Tap a traveller or the projector, then select a metric and date. Tap the floor to move, drag to orbit and pinch to zoom. Static views keep records accessible without WebGL.
+- **Change the season.** Tap the clock for polar twilight, sunrise, the midnight sun or sunset. Follow local time or loop one day in four hours or 48 seconds.
+- **Keep tools on a shelf.** Assign HTTPS bookmarks to books for notes, a library or a cloud desktop. A fox and an owl open AI services. Addresses stay in the current window by default. The shortcuts send no watch records.
+- **Bring your own data.** Use 档案 (records) to import a Watch Assistant `archive.json` for this session. Both slots share one screen and access level. To keep the first traveller up to date, deploy below and add the protected `/fjord` to your home screen. Game refreshes only read the stored summary.
+
+### Add the cabin to a portfolio
+
+Run this once in the repository root. Upload the resulting **`aurora-site/`** directory to static hosting with its file structure intact. The English and Chinese landing page selects a short landscape or portrait preview. The Chinese game loads on demand. The exhibition build uses synthetic data and disables personal imports and custom links.
+
+```sh
+python fjord.py ../aurora-site --format site
+```
+
+For a single exhibition file, use `python fjord.py ../exhibit.html --exhibit`. Keep personal snapshots private.
+
+[Imports, sharing, solar model and destination API](docs/fjord.md#offline-and-private-use) · [Choosing a host and setting up Cloudflare DNS (Chinese)](docs/hosting.zh.md)
 
 ## Two steps to a phone dashboard
 

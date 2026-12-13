@@ -3,8 +3,24 @@
 const Cabin = (() => {
   const $ = id => document.getElementById(id);
   const settings = JSON.parse($("settings").textContent);
+  if(settings.exhibit){
+    document.body.classList.add("exhibit");
+    document.querySelector(".brand span").textContent="TROMSØ  ·  模拟数据";
+    $("files").lastChild.textContent="角色";
+    const input=new URLSearchParams(location.search);
+    if(input.get("portfolio")==="1"){
+      const back=document.createElement("a");
+      back.id="return-to-project";back.className="glass";back.href="./index.html"+(input.get("lang")==="en"?"?lang=en":"");
+      back.textContent=input.get("lang")==="en"?"Exit demo":"返回作品页";
+      $("game").append(back);
+    }
+  }
   const names = settings.names || ["小北","阿澄","橘子"];
   const iconShapes = {
+    book:'<path d="M4 3h4v18H4zm5 0h4v18H9zm6 2 3-1 4 15-3 1zM4 7h9M4 17h9"/>',
+    plane:'<path d="m3 4 3-1 6 5 7-5q3-1 2 2l-5 7 5 6-1 3-8-5-5 4v2l-5-5h2l4-5Z"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+    orb:'<path d="M12 3Q12 12 3 12 12 12 12 21 12 12 21 12 12 12 12 3ZM4 3v4M2 5h4m12 12v4m-2-2h4"/>',
     home:'<path d="m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
     bay:'<path d="M2 15 10 4l5 7 3-4 4 8M7 9l3 1 2-2M2 18q2-2 5 0t5 0 5 0 5 0M4 21h14"/>',
     heart:'<path d="M4.3 12a5.5 5.5 0 1 1 7.7-7.2A5.5 5.5 0 1 1 20 12M6.5 15.8 12 21l5.5-5.2M2 12h6l2-4 4 8 2-4h6"/>',
@@ -92,7 +108,10 @@ const Cabin = (() => {
   document.addEventListener("fullscreenchange",()=>document.fullscreenElement?tool("expand","shrink","退出全屏"):tool("expand","expand","全屏"));
 
   const panel=$("panel"), content=$("content");
+  let projection=null;
+  panel.addEventListener("close",()=>{if(!panel.open)projection=null});
   function openPanel(id,heading,subtitle) {
+    projection=null;
     const changed=panel.dataset.view!==id;
     panel.dataset.view=id; $("heading").textContent=heading; $("kicker").textContent=subtitle;
     content.replaceChildren();
@@ -103,7 +122,9 @@ const Cabin = (() => {
   panel.addEventListener("click",e=>{
     if(e.target!==panel)return;
     const b=panel.getBoundingClientRect();
-    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom){
+      if(!Cabin.terminal?.pointer?.(e.clientX,e.clientY))panel.close();
+    }
   });
   const pad=n=>String(n).padStart(2,"0");
   const offset=(day,n)=>new Date(Date.parse(day+"T00:00:00Z")+86400000*n).toISOString().slice(0,10);
@@ -259,7 +280,7 @@ const Cabin = (() => {
     src.append(node("span","",source+(archive?.latest?"  ·  最近记录 "+archive.latest:"")));
     if(settings.mode==="server"&&slots[active]===originals[0])
       src.append(btn("刷新",refresh,"refresh"));
-    else src.append(btn("管理档案",showFiles,"data"));
+    else src.append(btn(settings.exhibit?"切换角色":"管理档案",showFiles,"data"));
     content.append(src);
     if(archive?.waiting)content.append(node("small","warn",fmtDay(archive.waiting)+" 起床的睡眠待补"));
     if(!archive?.latest){
@@ -299,6 +320,12 @@ const Cabin = (() => {
     const observed=week.map(s=>map.get(s)?.[metric]).filter(actual);
     const max=Math.max(...observed,1);
     const avg=observed.length?observed.reduce((a,b)=>a+b,0)/observed.length:null;
+    projection={
+      name:names[active],source,day,days:week,sleep:value("total_min",rec.total_min),
+      steps:value("steps",rec.steps),hr:value("resting_hr",rec.resting_hr),
+      label:metrics[metric][0],tone:metrics[metric][2],
+      week:week.map(s=>map.get(s)?.[metric]??null),avg:actual(avg)?value(metric,avg):null
+    };
     const chart=node("div","card");chart.style.setProperty("--tone",metrics[metric][2]);
     const cap=node("div","split");
     cap.append(node("span","legend",metrics[metric][0]+" · 7 天"),node("small","",observed.length?"均值 "+value(metric,avg)+" · "+observed.length+" 天有效":"暂无有效记录"));
@@ -351,6 +378,7 @@ const Cabin = (() => {
     content.append(node("p","note","点指标切换趋势。横线代表缺测，均值只统计有效日期。手表数据仅供日常观察。"));
   }
   function importFile(index){
+    if(settings.exhibit)return;
     const f=node("input"); f.type="file";f.accept=".json,application/json";f.hidden=true;
     const name=names[index];
     const error=text=>{showFiles();content.prepend(node("p","warn",text))};
@@ -368,6 +396,16 @@ const Cabin = (() => {
     f.click();
   }
   function showFiles(){
+    if(settings.exhibit){
+      openPanel("files","小屋的朋友们","TROMSØ   /   模拟数据");
+      content.append(node("p","muted","这是公开试玩版。两份模拟档案都保存在页面里，可以从不同角色的手表查看七日变化。"));
+      names.slice(0,2).forEach((name,i)=>{
+        const row=node("div","card");
+        row.append(node("strong","",name),btn("查看手表",()=>showHealth(i,true),"watch","wide primary"));content.append(row);
+      });
+      content.append(node("p","note",names[2]+"是小屋里的橘猫。回到小屋摸摸它，也可以帮它收集三颗星星。"));
+      return;
+    }
     openPanel("files","小屋档案","PROFILES   /   本地管理");
     content.append(node("p","muted","每人选择自己的 Watch Assistant 归档 JSON。导入只在此窗口生效，关闭或重新载入后恢复初始档案。"));
     names.forEach((name,i)=>{
@@ -399,9 +437,12 @@ const Cabin = (() => {
     for(const [symbol,title,detail] of [
       ["hand","在屋里走一走","点木地板移动，或用 WASD、方向键。拖动画面环顾，双指或滚轮缩放。再点当前场景可复位镜头。"],
       ["watch","点手表，看看今天","点角色或名字查看各自的档案。点击发光装置也可以打开投影。点数字切换趋势，点柱形查看当天。"],
+      settings.exhibit?["book","书架和伙伴","在完整版里，每本书都能关联一个网页，飞行伙伴也能打开你常用的 AI 服务。"]:["book","从书架打开项目","点书脊或下方书架，可把项目、记忆库和云桌面的 HTTPS 地址放进不同的书。点小狐狸或小猫头鹰访问 AI 快捷入口。"],
+      ["sun","从极夜到午夜太阳","点当地时间切换季节、拖动时钟，或看四小时一昼夜。飞机图标可以重播入场。"],
       ["paw","和"+names[2]+"一起寻星","摸摸小猫，再到屋内和海湾收集三颗金色星星，点亮极光。点左上角星星可获取提示。"],
-      ["bay","去海湾看建筑","屋顶的十一片白色折板来自特罗姆瑟北极大教堂的建筑意象。点海上的小船，听一声钟响。"],
-      ["data","只带你选的记录","在档案里改名或导入个人 JSON。两个档案在同一屏幕可见。分享时请使用不含真人资料的演示版。"]
+      ["bay","去海湾看建筑","屋顶的十一片白色折板来自特罗姆瑟北极大教堂的建筑意象。桥旁还有曲面屋顶的市图书馆。开启音乐后点海上的小船，可以听见钟声。"],
+      settings.exhibit?["data","体验模拟档案","选择两位角色，对比他们的睡眠和运动。本试玩版不接入真实手表。"]:
+        ["data","只带你选的记录","在档案里改名或导入个人 JSON。两个档案在同一屏幕可见。分享时请使用不含真人资料的演示版。"]
     ]){
       const row=node("div","row"),info=node("div");
       info.append(node("strong","",title),node("p","muted",detail));row.append(icon(symbol),info);list.append(row);
@@ -411,5 +452,7 @@ const Cabin = (() => {
   $("files").onclick=showFiles;$("help").onclick=help;
   $("health").onclick=()=>{showHealth(active,true);if(settings.mode==="server")refresh()};
   const openWatch=(i=active)=>{chime([392,523,784]);showHealth(i,true);if(settings.mode==="server")refresh()};
-  return {$,icon,btn,node,say,tool,chime,names,openWatch,panel};
+  return {$,icon,btn,node,say,tool,chime,names,openWatch,panel,content,openPanel,mode:settings.mode,exhibit:!!settings.exhibit,
+    get projection(){return panel.open&&panel.dataset.view==="health"?projection:null}};
+
 })();
