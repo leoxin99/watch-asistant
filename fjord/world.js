@@ -10,11 +10,24 @@
       return;
     }
     for(const id of ["world","quest","day","pins"])$(id).hidden=true;
+    // The still image has no meshes to pick. Keep the visible console actionable.
+    const poster=$("postcard"),fallback=$("fallback");
+    const shortcut=btn("打开手表",()=>openWatch(),"watch","glass");
+    shortcut.id="stillWatch";
+    shortcut.setAttribute("aria-haspopup","dialog");
+    fallback.before(shortcut);
+    fallback.addEventListener("click",()=>{if(!shortcut.hidden)openWatch()});
     const still=bay=>{
       for(const [i,id] of ["home","bay"].entries()){
         $(id).setAttribute("aria-pressed",String(i===Number(bay)));$(id).onclick=()=>still(!!i);
       }
-      $("postcard").className=bay?"still-sea":"still-room";
+      poster.className=bay?"still-sea":"still-room";
+      poster.onclick=bay?null:()=>openWatch();
+      shortcut.hidden=bay;
+      fallback.querySelector("p").textContent=bay
+        ?"当前显示海湾照片。可切回小屋，或从下方打开健康投影。"
+        :"轻点中央屏幕或「打开手表」查看记录。当前是静态画面。";
+      fallback.classList.toggle("interactive",!bay);
     };
     still(false);
   }
@@ -976,7 +989,7 @@
       const dist=pinch();setZoom(zoom*dist/Math.max(2,lastPinch));lastPinch=dist;return;
     }
     if(pointers.size!==1)return;
-    if(Math.hypot(pt.x-start.x,pt.y-start.y)>5)drag=true;
+    if(Math.hypot(pt.x-start.x,pt.y-start.y)>(e.pointerType==="touch"?10:5))drag=true;
     if(drag)orbit(pt.x-old.x,pt.y-old.y);
   });
   function toFloor(x,z){

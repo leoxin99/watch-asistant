@@ -31,6 +31,24 @@ python fjord.py ../our-cabin.html --archive ../one.json --archive ../two.json --
 
 在 Windows PowerShell 里可用 `"$HOME/.watch-assistant/archive.json"` 作为归档路径。程序保留最近 120 个有记录的日期，省略设备 ID、原始采样、GPS、个人备注和配置。**输出的私人 HTML 和 JSON 都可以直接读出内容，未进行文件加密。** 请妥善保管，勿上传到公开静态站或仓库。转发演示版时，直接发最初生成的纯演示文件。
 
+## 点投影台，在小屋里看腕记
+
+直接点小屋中央的心电波图，或按「投影台」。没有 3D 加速时，可以点静态画面里的「打开手表」。如果正在海湾，切回「小屋」或用下方的「健康投影」。
+
+基础小屋可以选人、选日期、看本周曲线。要从同一块屏幕进入腕记完整界面，在仓库根目录运行以下三条命令。需要 Git 和 Python 3.10+。第一步只取公开的腕记前端，脚本会按固定版本校验文件。合成完成后可断网。
+
+```sh
+git -c core.autocrlf=false clone --filter=blob:none --no-checkout https://github.com/leoxin99/xinlei-portfolio.git ../wrist-client
+git -C ../wrist-client checkout cc7cf4f97f9954d605e3d3982c418407ecf0a0d7 -- wrist
+python wrist_cabin.py ../wrist-client/wrist ../Wrist-Cabin.html
+```
+
+打开 `Wrist-Cabin.html`，点「投影台 → 在腕记查看趋势与训练」。要看自己的档案，先用「档案 → 导入 JSON」为一个角色打开 Watch Assistant 单人档案。切换角色时请核对来源。两个角色共用一个窗口，不能当作安全隔离的账号。
+
+- 导出的文件只有示例。启动腕记时，页面在内存里传递所选角色的睡眠、日常、活动摘要与覆盖日期，不传姓名、原始设备 ID、路线或完整采样。腕记显示最多 190 个自然日。需要细分训练组时，可在腕记右上角直接打开有动作数据的原档案。
+- 日期按起床日查看睡眠，腕记概览中的日常与运动归入前一个完整自然日。进入趋势可按日核对。示例和本人导入的数据彼此独立。投影只显示原来源，腕记内临时修改不会改写投影或手表，需要保留时请在返回前导出加密副本。
+- 这个单文件不访问手表，也不自动获取私人服务上的新数据。分享时只给出原始演示文件。引用与许可在腕记的「使用说明」里可查。开发者安装 Playwright 和 Chromium 后可以运行 `python tests/wrist_projection.py ../wrist-client/wrist` 验证三维屏幕、静态屏幕和角色切换。
+
 ## 两步放上自己的网站
 
 1. 在项目根目录运行 `python fjord.py ../aurora-site --format site`。只需 Python 3.10+ 标准库。命令会新建一个干净的目录，拒绝使用已有目录、档案和私人名字。
@@ -114,6 +132,12 @@ Use the private HTTPS service at `/fjord` for an up-to-date view. The server ser
 
 The seven-day chart averages available measurements in each calendar window. Sleep comparisons use seven earlier recorded nights. A step count below 20% of the previous seven recorded days' median is a reminder to check watch wear and sync coverage. This heuristic is not a medical assessment.
 
+
+### The optional Wrist dashboard
+
+Tap the projector in the middle of the room, or use the watch button on the still image if WebGL is unavailable. The normal game shows a week at a time. To add the full dashboard, run the three commands under [the Wrist build instructions](#点投影台在小屋里看腕记) above. They pin the MIT-licensed client to a reviewed revision. No server or API key is required. Open `Wrist-Cabin.html` and select the projector, then **在腕记查看趋势与训练**.
+
+Only the selected character's summary passes into the dashboard in memory. Open the original single-person Watch Assistant archive directly in the dashboard if you need its individual sets. The overview uses the selected wake date for sleep and the previous complete day for activity. Closing the dashboard drops temporary changes. Export an encrypted copy first to keep them. Both local slots share a screen and do not provide account isolation. The build only includes synthetic examples.
 
 ### Share the public build
 

@@ -150,7 +150,9 @@ button.pin,button.pin:hover,button.pin:active {scale:1!important}
 button.pin:enabled:hover {background:#16425a}
 button.pin.star:enabled:hover {background:none;filter:brightness(1.25)}
 .pin[data-kind="person"],.pin[data-kind="cat"] {max-width:min(28vw,132px);overflow:hidden;text-overflow:ellipsis}
-@media(max-width:360px){.pin[data-kind="console"]{display:none}}
+.pin[data-kind="console"]::before {content:"";position:absolute;inset:-7px -4px}
+@media(max-width:360px){.pin[data-kind="console"]{min-height:34px;padding:4px 8px}
+  .source time{display:block;white-space:nowrap}}
 /* Time controls, physical volumes, and a skippable arrival. */
 #day {border-radius:21px!important;width:auto!important;padding:0 13px;gap:7px;background:#92e9db14;color:var(--mint)}
 #day .icon {width:19px}
@@ -244,6 +246,7 @@ dialog:is([data-view=health],[data-view=sky],[data-view=library])::backdrop {bac
   #quest {font-size:.875rem}
   #oslo {font-size:.875rem}
 }
+@media(max-width:414px){.brand span{display:none}.brand h1{white-space:nowrap}}
 @media(max-width:380px){
   #tools button {width:32px}
   .brand {padding:6px}
@@ -251,6 +254,12 @@ dialog:is([data-view=health],[data-view=sky],[data-view=library])::backdrop {bac
 }
 
 #postcard {position:fixed;inset:0;background-position:center;background-size:cover}
+#postcard.still-room,#fallback.interactive {cursor:pointer}
+#stillWatch {position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:8px 16px;
+  min-height:44px;color:#abffef;border-color:#6efbe4bb;background:#073841ec}
+#stillWatch svg {width:20px;height:20px}
+@media(max-height:610px) {#stillWatch {top:36%}}
+@media(max-height:410px) {#fallback.interactive {display:none}#stillWatch {top:48%}}
 .still-room {background-image:url("cabin.webp")}
 .still-sea {background-image:url("harbor.webp")}
 #fallback {top:auto;bottom:max(115px,17vh);transform:translateX(-50%);padding:17px 21px}

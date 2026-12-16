@@ -3,6 +3,7 @@
 const Cabin = (() => {
   const $ = id => document.getElementById(id);
   const settings = JSON.parse($("settings").textContent);
+  /* optional-wrist-view */
   if(settings.exhibit){
     document.body.classList.add("exhibit");
     document.querySelector(".brand span").textContent="TROMSØ  ·  模拟数据";
@@ -146,7 +147,8 @@ const Cabin = (() => {
       const sinceMidnight=startHH*60+startMM+mins+13-1440;
       const start=(startHH<24?offset(date,-1):date)+" "+pad(startHH%24)+":"+pad(startMM);
       const end=date+" "+pad(Math.floor(sinceMidnight/60))+":"+pad(sinceMidnight%60);
-      result.sleep.push({date,start,end,total_min:mins,deep_min:Math.round(mins*.16),rem_min:Math.round(mins*.21),awake_min:13,score:[82,87,75,84,68,92,89][j]});
+      const deep=Math.round(mins*.16),rem=Math.round(mins*.21);
+      result.sleep.push({date,start,end,total_min:mins,deep_min:deep,rem_min:rem,light_min:mins-deep-rem,awake_min:13,score:[82,87,75,84,68,92,89][j]});
       result.daily.push({date,steps:[7645,8931,5372,11060,6250,9321,8420][j]+13*n,
         resting_hr:[57,55,59,58,62,55,56][j]+i*4,stress_avg:[25,18,31,26,35,20,22][j],min_hr:49+i*4,max_hr:[146,121,99,159,123,164,141][j]});
       if([0,3,5,6].includes(j)){
@@ -166,14 +168,18 @@ const Cabin = (() => {
       if(!map.has(day))map.set(day,{day,activities:[]});
       return map.get(day);
     }
-    for(const [kind,keys] of [["daily",["steps","resting_hr","min_hr","max_hr","stress_avg"]],["sleep",["total_min","deep_min","rem_min","awake_min","score"]]]){
+    for(const [kind,keys] of [["daily",["steps","resting_hr","min_hr","max_hr","stress_avg"]],["sleep",["total_min","deep_min","light_min","rem_min","awake_min","score"]]]){
       for(const row of d[kind]||[]){
         if(!calendarDay(row?.date))continue;
         const values=keys.filter(key=>actual(row[key]) && !(row[key]===0&&["resting_hr","min_hr","max_hr","total_min"].includes(key)));
         if(!values.length)continue;
         const rec=at(row.date);
         for(const key of values) rec[key]=row[key];
-        if(kind==="sleep"){rec.start=clock(row.start);rec.end=clock(row.end)}
+        if(kind==="sleep"){
+          rec.start=clock(row.start);rec.end=clock(row.end);
+          rec.startAt=rec.start&&calendarDay(row.start.slice(0,10))?row.start.slice(0,16):undefined;
+          rec.endAt=rec.end&&calendarDay(row.end.slice(0,10))?row.end.slice(0,16):undefined;
+        }
       }
     }
     for(const row of d.activities||[]){
@@ -277,7 +283,9 @@ const Cabin = (() => {
     content.append(tabs);
     const {source,archive}=slots[active];
     const src=node("div","source"+(source==="模拟数据"?" demonstration":""));
-    src.append(node("span","",source+(archive?.latest?"  ·  最近记录 "+archive.latest:"")));
+    const origin=node("span","",source);
+    if(archive?.latest)origin.append(" ",node("time","","最近记录 "+archive.latest));
+    src.append(origin);
     if(settings.mode==="server"&&slots[active]===originals[0])
       src.append(btn("刷新",refresh,"refresh"));
     else src.append(btn(settings.exhibit?"切换角色":"管理档案",showFiles,"data"));
@@ -291,6 +299,7 @@ const Cabin = (() => {
     }
     const {map,latest,dates}=archive;
     if(!day||day<dates[0]||day>latest)day=latest;
+    /* optional-wrist-action */
     const rec=map.get(day) || {activities:[]};
     const bar=node("div","datebar");
     const move=n=>{day=offset(day,n);showHealth()};
