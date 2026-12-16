@@ -1,29 +1,57 @@
-<div id="fjord-companion" role="group" aria-label="极光小屋与手表档案">
+<div id="fjord-companion" data-terminal="projection-2" role="group" aria-label="极光小屋与手表档案">
   <style>
     #fjord-companion{container-type:inline-size;--gap:var(--font-size-base,1rem);color:var(--foreground,CanvasText)}
     #fjord-companion [hidden]{display:none!important}
-    #fjord-companion .stage{position:relative;width:100%;aspect-ratio:1.6;overflow:hidden}
+    #fjord-companion .frame{display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;align-items:center}
+    #fjord-companion .stage,#fjord-companion #watchPanel{grid-area:1/1}
+    #fjord-companion .stage{position:relative;width:100%;aspect-ratio:1.6;overflow:hidden;border-radius:var(--gap)}
+    #fjord-companion .stage[inert]{opacity:.36}
+    #fjord-companion #watchPanel{position:relative;overflow-wrap:anywhere;box-sizing:border-box;width:min(94%,36rem);margin:calc(var(--gap)*.7) auto;background:var(--card,Canvas);color:var(--card-foreground,CanvasText)}
+    #fjord-companion #stillOpen{position:absolute;top:29%;left:50%;translate:-50% -50%}
+    #fjord-companion #records{min-width:0}
+    #fjord-companion #records .dates{gap:calc(var(--gap)*.35)}
+    #fjord-companion .dates input{min-width:0;box-sizing:border-box}
+    #fjord-companion .summary-item{display:grid;gap:.1em}
+    #fjord-companion .summary-item strong{font-size:1.14em;font-weight:550}
+    #fjord-companion #readout p{margin-block:.5em;line-height:1.55}
+    #fjord-companion .watch-head{display:flex;align-items:center;justify-content:space-between;gap:.45em}
+    #fjord-companion .watch-head h2{margin:0;font-size:1.15em}
     #fjord-companion .stage>canvas,#fjord-companion .stage>img,#fjord-companion #pins{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
     #fjord-companion .stage>canvas{touch-action:none}
     #fjord-companion #pins{pointer-events:none}
     #fjord-companion .pin{position:absolute;top:0;left:0;translate:-50% -100%;pointer-events:auto}
     #fjord-companion .pin.star{translate:-50% -50%}
     #fjord-companion .controls,#fjord-companion .stats{display:flex;gap:calc(var(--gap)*.5);align-items:center;flex-wrap:wrap;margin-block:calc(var(--gap)*.5)}
-    #fjord-companion .stats{justify-content:space-between}
-    #fjord-companion #say:empty{display:none}
+    #fjord-companion .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:.4em}
+    #fjord-companion [data-kind=console]{translate:-50% -125%}
+    #fjord-companion .fallback #stillroom{cursor:zoom-in}
+    #fjord-companion #say:empty,#fjord-companion[data-projecting] #fallback{display:none}
     #fjord-companion .fallback img{object-fit:contain}
     @container (max-width:510px){
       #fjord-companion .stage:not(.fallback){aspect-ratio:.91}
-      #fjord-companion [data-kind=console]{display:none}
+      #fjord-companion [data-kind=console]{translate:-50% -168%}
+      #fjord-companion .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #fjord-companion #watchPanel{width:100%}
     }
   </style>
-  <div id="stage" class="stage">
+  <div class="frame">
+  <div id="stage" class="stage fallback">
     <img id="stillroom" alt="极光小屋中两位伙伴围着发光的投影台，小猫在地毯上。" src="data:image/webp;base64,__CABIN_PREVIEW__">
     <img id="stillbay" alt="雪山与海湾环绕的白色尖顶小屋" src="data:image/webp;base64,__HARBOR_PREVIEW__" hidden>
     <canvas id="world" role="img" aria-label="可拖动的雪湾小屋，点角色名查看健康投影"></canvas>
     <div id="pins"></div>
+    <button type="button" class="btn btn-primary" id="stillOpen" aria-controls="watchPanel">投影台</button>
   </div>
-  <div class="viz-controls controls">
+  <section class="card" id="watchPanel" aria-labelledby="watchTitle" hidden>
+    <div class="watch-head">
+      <h2 id="watchTitle"></h2>
+      <button type="button" class="btn" id="closeWatch">关闭</button>
+    </div>
+    <div id="projection"></div>
+  </section>
+  </div>
+  <div class="viz-controls controls" id="navigation">
+    <button type="button" class="btn btn-primary" id="openWatch" aria-expanded="false" aria-controls="watchPanel">打开手表</button>
     <button class="btn" id="home" aria-pressed="true">小屋</button>
     <button class="btn" id="bay" aria-pressed="false">海湾</button>
     <button class="btn" id="day">午夜太阳</button>
@@ -31,43 +59,85 @@
   </div>
   <div class="text-small" id="fallback" hidden>静态场景 · 手表可用</div>
   <div id="say" role="status"></div>
-  <div class="viz-controls controls">
-    <button class="btn" id="first"></button>
-    <button class="btn" id="second"></button>
-    <label class="form-label">记录日 <input class="form-control" id="when" type="date"></label>
+  <div id="dock">
+    <div id="records">
+      <div class="viz-controls controls">
+        <button type="button" class="btn" id="first"></button>
+        <button type="button" class="btn" id="second"></button>
+      </div>
+      <div class="viz-controls controls dates" id="dates">
+        <button type="button" class="btn" id="previousDay" aria-label="前一个记录日">前一天</button>
+        <label class="form-label"><input class="form-control" id="when" type="date" aria-label="记录日"></label>
+        <button type="button" class="btn" id="nextDay" aria-label="后一个记录日">后一天</button>
+      </div>
+      <div id="readout" class="tabular-nums" aria-live="polite"></div>
+    </div>
   </div>
-  <div id="readout" class="tabular-nums" aria-live="polite"></div>
 </div>
 <script id="fjord-archive" type="application/json">__FJORD_RECORDS__</script>
 <script>
 (()=>{
   const base=document.getElementById("fjord-companion"), $=id=>base.querySelector("#"+id);
   const {names,records}=JSON.parse(document.getElementById("fjord-archive").textContent);
-  let chosen=0,stamp="",timeout;
+  let chosen=0,stamp="",timeout,lastFocus;
+  const watch=$("watchPanel"),stage=$("stage"),panel={open:false,freezeScene:true};
+  function openWatch(i=chosen){
+    if(!panel.open){
+      lastFocus=document.activeElement;
+      panel.open=true;stage.setAttribute("inert","");base.dataset.projecting="true";
+      $("navigation").hidden=true;$("openWatch").setAttribute("aria-expanded","true");
+      $("projection").append($("records"));watch.hidden=false;
+    }
+    update(i,i===chosen?stamp:"");
+    window.dispatchEvent(new CustomEvent("cabinselect",{detail:chosen}));
+    $("say").textContent="";
+    $("closeWatch").focus({preventScroll:true});
+  }
+  function closeWatch(){
+    if(!panel.open)return;
+    panel.open=false;watch.hidden=true;stage.removeAttribute("inert");delete base.dataset.projecting;
+    $("dock").append($("records"));$("navigation").hidden=false;
+    $("openWatch").setAttribute("aria-expanded","false");
+    const back=lastFocus?.matches?.("button")&&lastFocus.getClientRects().length?lastFocus:$("openWatch");
+    back.focus({preventScroll:true});
+  }
+  $("openWatch").onclick=$("stillOpen").onclick=$("stillroom").onclick=()=>openWatch();
+  $("closeWatch").onclick=closeWatch;
+  document.addEventListener("keydown",e=>{if(panel.open&&e.key==="Escape"){e.preventDefault();closeWatch()}});
+  function moveDay(step){
+    const input=$("when");
+    if(!input.value)return;
+    update(chosen,new Date(input.valueAsNumber+step*86400000).toISOString().slice(0,10));
+  }
+  $("previousDay").onclick=()=>moveDay(-1);
+  $("nextDay").onclick=()=>moveDay(1);
   const make=(tag,text,cls="")=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
   const say=text=>{clearTimeout(timeout);$("say").textContent=text;timeout=setTimeout(()=>$("say").textContent="",3000)};
   const valid=n=>typeof n==="number"&&Number.isFinite(n)&&n>=0;
   const hm=n=>Math.floor(Math.round(n)/60)+"时"+String(Math.round(n)%60).padStart(2,"0")+"分";
   const show=(n,unit="")=>valid(n)?Math.round(n)+unit:"—";
   function update(i=chosen,day=""){
-    chosen=i;
+    chosen=i;$("watchTitle").textContent=names[i]+"的健康投影";
     const readout=$("readout");readout.replaceChildren();
     for(const [j,k] of ["first","second"].entries()){
       $(k).textContent=names[j]+"的手表";
-      $(k).setAttribute("aria-pressed",String(j===i));$(k).onclick=()=>update(j);
+      $(k).setAttribute("aria-pressed",String(j===i));$(k).onclick=()=>openWatch(j);
     }
     const a=records[i];
     const days=a?[...a.daily,...a.sleep,...a.activities].map(r=>r.date||r.start_local.slice(0,10)).sort():[];
-    $("when").parentElement.hidden=!days.length;
-    if(!days.length){readout.append(make("p","此角色尚未导入记录。"));return}
+    $("dates").hidden=!days.length;
+    if(!days.length){stamp="";$("when").value="";readout.append(make("p","此角色尚未导入记录。"));return}
     const picker=$("when");picker.min=days[0];picker.max=days[days.length-1];
     stamp=day&&day>=picker.min&&day<=picker.max?day:picker.max;picker.value=stamp;
+    $("previousDay").disabled=stamp<=picker.min;$("nextDay").disabled=stamp>=picker.max;
     picker.onchange=()=>update(chosen,picker.value);
     const d=a.daily.find(r=>r.date===stamp)||{},s=a.sleep.find(r=>r.date===stamp)||{};
     const items=a.activities.filter(r=>r.start_local.slice(0,10)===stamp).sort((a,b)=>a.start_local.localeCompare(b.start_local));
     const row=make("div","","stats");
-    for(const line of ["睡眠 "+(valid(s.total_min)&&s.total_min>0?hm(s.total_min):"—"),"步数 "+show(d.steps),"静息 "+show(d.resting_hr," bpm"),"压力 "+show(d.stress_avg)])
-      row.append(make("span",line));
+    for(const [k,v] of [["睡眠",valid(s.total_min)&&s.total_min>0?hm(s.total_min):"—"],["步数",show(d.steps," 步")],["静息心率",show(d.resting_hr," bpm")],["平均压力",show(d.stress_avg)]]){
+      const cell=make("div","","summary-item");
+      cell.append(make("span",k,"text-small"),make("strong",v));row.append(cell);
+    }
     readout.append(row);
     if(a.sleep_pending&&stamp===picker.max)readout.append(make("p",a.sleep_pending+" 起床的睡眠待补","text-muted"));
     const more=[];
@@ -75,8 +145,10 @@
     if(valid(s.score))more.push("评分 "+show(s.score));
     if(valid(s.deep_min))more.push("深睡 "+hm(s.deep_min));
     if(valid(s.rem_min))more.push("REM "+hm(s.rem_min));
+    if(valid(s.awake_min))more.push("清醒 "+hm(s.awake_min));
     if(more.length)readout.append(make("p",more.join(" · "),"text-small text-muted"));
-    if(!items.length)readout.append(make("p",a.coverage.activities.includes(stamp)?"当天暂无已记录活动":"当天活动覆盖未确认"));
+    const covered=a.coverage?.activities?.includes(stamp);
+    if(!items.length)readout.append(make("p",covered?"当天暂无已记录活动":"当天活动覆盖未确认"));
     const kinds={treadmill_running:"跑步机",running:"跑步",strength_training:"力量训练",walking:"步行",elliptical:"椭圆机",cardio:"有氧训练",cycling:"骑行",indoor_running:"室内跑"};
     for(const r of a.pending_equipment||[]){
       if(r.date!==stamp)continue;
@@ -94,29 +166,45 @@
       if(valid(dur))lines.push(Math.floor(dur/60)+"分"+String(Math.floor(dur%60)).padStart(2,"0")+"秒");
       if(dist>0)lines.push((dist/1000).toFixed(2)+" km");
       if(r.avg_hr>0)lines.push("平均 "+Math.round(r.avg_hr)+" bpm");
+      if(r.max_hr>0)lines.push("最高 "+Math.round(r.max_hr)+" bpm");
       readout.append(make("p",lines.filter(Boolean).join(" · ")));
+    }
+    if(!d.date&&!items.length&&!covered&&stamp===picker.max){
+      const earlier=[...a.daily,...a.activities].map(r=>r.date||r.start_local.slice(0,10)).filter(x=>x<stamp).sort().pop();
+      if(earlier){
+        const last=make("button","查看 "+earlier.slice(5).replace("-","/")+" 的日常与活动","btn");
+        last.type="button";last.onclick=()=>{update(chosen,earlier);picker.focus({preventScroll:true})};
+        readout.append(last);
+      }
     }
   }
   function fallback(){
-    $("stage").classList.add("fallback");
+    stage.classList.add("fallback");
+    $("stillOpen").hidden=$("stillroom").hidden=false;$("stillbay").hidden=true;
+    $("home").setAttribute("aria-pressed","true");$("bay").setAttribute("aria-pressed","false");
     $("world").hidden=true;$("fallback").hidden=false;$("pins").hidden=true;
     for(const id of ["day","quest"])$(id).hidden=true;
     for (const [i,k] of ["home","bay"].entries()){
       $(k).hidden=false;$(k).onclick=()=>{
-        $("stillroom").hidden=!!i;$("stillbay").hidden=!i;
+        $("stillOpen").hidden=$("stillroom").hidden=!!i;$("stillbay").hidden=!i;
         $("home").setAttribute("aria-pressed",String(!i));$("bay").setAttribute("aria-pressed",String(!!i));
       };
     }
   }
-  const Cabin={$,names,say,openWatch:i=>{update(i);say(names[chosen]+"的手表 · "+($("when").parentElement.hidden?"尚无记录":stamp))},
-    panel:{open:false},icon:()=>document.createTextNode(""),chime:()=>{},
+  const Cabin={$,names,say,openWatch,panel,icon:()=>document.createTextNode(""),chime:()=>{},
     btn:(text,action,shape,cls)=>{const b=make("button",text||(shape==="star"?"★":"查看"),"btn "+cls);b.onclick=action;return b},
     tool:(id,shape,label)=>{$(id).textContent=label.replace("切换","");$(id).setAttribute("aria-label",label)}};
-  update();
+  // The watch is available even while the scene loads, or with no WebGL.
+  update();fallback();
+  $("world").addEventListener("webglcontextlost",fallback);
   function start(){
     if(!window.THREE){fallback();return}
     try{
+      stage.classList.remove("fallback");$("stillOpen").hidden=true;
+      for(const id of ["fallback","stillroom","stillbay"])$(id).hidden=true;
+      for(const id of ["world","pins","day","quest"])$(id).hidden=false;
       __FJORD_WORLD__
+      window.dispatchEvent(new CustomEvent("cabinselect",{detail:chosen}));
       if(!$("fallback").hidden)fallback();
     }catch{fallback()}
   }

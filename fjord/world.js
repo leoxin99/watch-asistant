@@ -1118,7 +1118,7 @@
   function loop(t){
     requestAnimationFrame(loop);
     const elapsed=t-last,rate=panel.open&&!["sky","library","health"].includes(panel.dataset?.view)?5:(width<700||reduced?30:40);
-    if(!inView||document.hidden||elapsed<(1000/rate)-1)return;
+    if(!inView||document.hidden||(panel.open&&panel.freezeScene)||elapsed<(1000/rate)-1)return;
     const dt=Math.min(elapsed*.001,.097);
     last=t;clock+=dt;if(!reduced)time+=dt;
     animate(dt);compose(reduced?1:1-Math.exp(-13*dt));
