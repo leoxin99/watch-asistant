@@ -1,0 +1,70 @@
+<template name="top">
+  <view class="titlebar">
+    <view class="grow">
+      <view class="caption">{{caption}}</view>
+      <view class="bigtitle">{{title}}</view>
+    </view>
+    <button class="watch" bindtap="settings" aria-label="数据与隐私，{{source}}">
+      <text>{{busy?'处理中':source}}</text>
+      <view class="watch-badge"><image class="ico" src="/assets/i-watch.png"/></view>
+    </button>
+  </view>
+  <button wx:if="{{notice||pending}}" class="notice" bindtap="settings">
+    <text class="grow">{{notice || '尚有改动未同步，请在退出前保存。'}}</text>
+    <image class="chev" src="/assets/i-chev.png"/>
+  </button>
+</template>
+
+<template name="number">
+  <view class="stat"><text wx:for="{{parts}}" wx:key="index" class="{{item.number?'stat-num':'stat-word'}}">{{item.text}}</text></view>
+</template>
+
+<template name="stats">
+  <view class="metric-row">
+    <view class="metric">
+      <view class="metric-title"><image class="ico" src="/assets/i-walk.png"/>步数</view>
+      <view class="num">{{day.steps}}</view>
+    </view>
+    <view class="metric">
+      <view class="metric-title"><image class="ico" src="/assets/i-heart.png"/>静息心率</view>
+      <view class="num">{{day.rest}}<text wx:if="{{day.rest!='—'}}" class="unit">次/分</text></view>
+    </view>
+    <view class="metric">
+      <view class="metric-title"><image class="ico" src="/assets/i-timer.png"/>运动</view>
+      <view class="num">{{day.minutes}}<text wx:if="{{day.minutes!='—'}}" class="unit">分</text></view>
+    </view>
+  </view>
+</template>
+
+<template name="activities">
+  <button class="row" wx:for="{{rows}}" wx:key="index" bindtap="openSession" data-id="{{item.id}}" data-index="{{item.index}}">
+    <view class="badge {{item.kind}}"><image class="ico" src="/assets/i-{{item.kind=='strength'?'lift':item.kind=='other'?'pulse':item.kind}}.png"/></view>
+    <view class="grow">
+      <view class="strong ellipsis">{{item.title}}</view>
+      <view class="meta">{{same?'':item.day+' '}}{{item.start}}{{item.stale?' · 待核对':item.changed?' · 已改':''}}</view>
+    </view>
+    <text class="small">{{item.detail}}</text>
+    <image class="chev" src="/assets/i-chev.png"/>
+  </button>
+</template>
+
+<template name="macros">
+  <view class="macros">
+    <view class="macro" wx:for="{{food.macros}}" wx:key="title">
+      <view>{{item.title}}</view>
+      <view class="amount {{index==0?'tone':index==1?'orange':index==2?'red':'mint'}}">{{item.value}}<text class="unit">{{item.unit}}</text></view>
+    </view>
+  </view>
+  <view class="hint" wx:if="{{food.incomplete}}">分量或成分缺失时，对应营养素和合计留空。</view>
+</template>
+
+<template name="meals">
+  <button wx:for="{{food.meals}}" wx:key="id" bindtap="meal" class="row" data-id="{{item.id}}">
+    <view class="badge food"><image class="ico" src="/assets/i-fork.png"/></view>
+    <view class="grow">
+      <view class="title">{{item.title}}</view>
+      <view class="meta">{{item.slotTitle}} · {{item.weight}}</view>
+    </view>
+    <view class="small">{{item.calories}} 千卡</view><image class="chev" src="/assets/i-chev.png"/>
+  </button>
+</template>

@@ -1,0 +1,13 @@
+{
+  "name": "wrist-meal",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "jpeg-js": "0.4.4",
+    "wx-server-sdk": "4.0.2"
+  }
+}

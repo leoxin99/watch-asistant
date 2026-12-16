@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>腕记 · 离线体验</title>
+<style id="native"></style>
+<style>
+*{box-sizing:border-box}body,html{height:100%;margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;color:#132642;background:linear-gradient(148deg,#f5f9ff,#f0f4fc 55%,#e5eefd);display:flex;justify-content:center;align-items:center;gap:clamp(50px,9vw,166px);overflow:hidden}
+button,input,select{font-family:inherit}div,view,page,scroll-view,nav,aside{min-width:0}view,page,scroll-view{display:block}text{display:inline}
+input,select{border:0;appearance:none;color:inherit;font-size:inherit;background:transparent}
+button,select{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2687fc;outline-offset:3px}
+img{object-fit:contain;vertical-align:middle}img.fjord,img.photo{object-fit:cover}.body{touch-action:none}
+page{display:flex;flex-direction:column;overflow:hidden;position:relative;isolation:isolate;transform:translateZ(0);height:100%;width:100%}
+#phone{width:400px;height:min(860px,94dvh);border:9px solid #192237;background:#192237;overflow:hidden;position:relative;border-radius:50px;box-shadow:0 24px 64px #395c9524,0 1px 5px #10233436}
+#phone .screen{max-width:100%}
+#phone ::-webkit-scrollbar{display:none}#scroll{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;flex:1}
+#phone #scroll>.screen{padding-top:14px!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+scroll-view{overflow-y:auto}
+#phone #head{display:flex;align-items:center;justify-content:center;position:relative;min-height:49px;padding-top:env(safe-area-inset-top);font-weight:620;font-size:16px}
+#phone #head:empty{display:none}
+#head button{position:absolute;left:12px;font-size:15px;color:var(--blue);min-height:42px}
+#phone #tabbar{width:100%;display:flex;align-items:center;gap:4px;padding:6px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper)}
+#phone #tabbar:empty{display:none}
+#tabbar button{padding:5px 0;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:12px;color:var(--sub);line-height:1.12;border-radius:36px}
+#tabbar .here{background:var(--soft);color:var(--blue);font-weight:630}#tabbar img{width:23px;height:23px}
+#phone .sheet,#phone .veil{position:absolute}
+picker{position:relative;display:block}picker select{inset:0;opacity:0;position:absolute;width:100%;height:100%}
+#phone input[type=checkbox]{width:48px;max-width:48px;height:28px;padding:3px;background:var(--cloud);border-radius:18px}
+#phone input[type=checkbox]:checked{background:#0273eb}
+#phone input[type=checkbox]::before{display:block;content:"";width:22px;height:22px;background:white;border-radius:100%;box-shadow:0 2px 9px #1231}
+#phone input[type=checkbox]:checked::before{transform:translateX(20px)}
+#toast{position:absolute;top:7%;left:50%;transform:translateX(-50%);background:#132641e8;color:#fff;padding:10px 20px;border-radius:24px;z-index:90;font-size:14px;pointer-events:none}
+#toast:empty{display:none}
+aside{width:min(33vw,398px)}aside .brand{display:flex;align-items:center;gap:12px;font-weight:700;color:#0563d0;font-size:18px}
+aside .brand img{border-radius:12px;width:44px;height:44px}
+aside h1{font-size:clamp(34px,3.4vw,55px);line-height:1.28;letter-spacing:-.8px;margin:28px 0 20px}
+aside p{font-size:16px;line-height:1.8;color:#496080;margin:0 0 24px}
+aside button{color:#19345b;justify-content:flex-start;gap:18px;background:transparent;display:flex;text-align:left;align-items:center;border-bottom:1px solid #cfdaec;width:100%;font-size:16px;padding:16px 0}
+aside button:hover{color:#0066dd}
+aside .step{width:39px;height:39px;border-radius:13px;background:white;display:grid;place-items:center}
+aside .step img{width:23px}aside button b{margin-left:auto;font-size:22px;font-weight:400}
+aside footer{margin-top:27px;font-size:13px;line-height:1.7;color:#536989}
+#guide{max-width:min(92vw,410px);border-radius:24px;padding:22px;border:0;color:#152747;background:white;box-shadow:0 20px 100px #0d234450}
+#guide::backdrop{background:#13204c5c}
+#guide h2{font-size:21px;margin:0 0 8px}#guide p{font-size:14px;margin:7px 0;color:#415778;line-height:1.65}
+#guide button{font-size:16px;width:100%;background:#0068df;color:#fff;padding:10px 16px;border-radius:18px;line-height:1.5;margin-top:17px}
+#guide small{display:block;font-size:12px;line-height:1.55;color:#617395;margin-top:18px}
+@media(max-width:810px){body{background:#eef1f8}aside{display:none}#phone{height:100dvh;border:0;border-radius:0;width:100%;max-width:460px;box-shadow:none}#phone #head{height:auto}#phone #scroll>.screen{padding-top:calc(14px + env(safe-area-inset-top))!important}}
+@media(max-height:630px){aside h1{font-size:30px;margin:18px 0}aside p{font-size:14px;margin-bottom:7px}aside button{padding:7px 0}aside footer{margin-top:12px}}
+@media(prefers-color-scheme:dark){body{background:#0e1423;color:#f4f6fb}aside button,aside .brand{color:#8ec2ff}aside p,aside footer{color:#b4c4df}aside button{border-color:#333f56}aside .step{background:#162745}}
+</style>
+</head>
+<body>
+<aside>
+<div class="brand"><img id="mark" alt="">腕记</div>
+<h1>从昨晚睡得怎样，<br>看到今天怎么练。</h1>
+<p>这是腕记小程序的离线体验。你可以在右侧自己探索，也可以选下面的一件事试试。</p>
+<button id="tryMeal"><span class="step"><img data-icon="fork" alt=""></span>拍一份午餐，调整净重<b>›</b></button>
+<button id="tryLift"><span class="step"><img data-icon="lift" alt=""></span>把第 2 组改为上斜杠铃卧推<b>›</b></button>
+<button id="tryTrend"><span class="step"><img data-icon="moon" alt=""></span>核对晚练与睡眠的关系<b>›</b></button>
+<footer>全部数据均为虚构示例。关闭后重置。<br>正式工程含 iPhone 应用、微信小程序和个人服务。</footer>
+</aside>
+<div id="phone">
+<page>
+<div id="head"></div><div id="scroll"><noscript>请在允许本地脚本的浏览器中打开此离线文件。</noscript></div><nav id="tabbar"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+</page>
+</div>
+<dialog id="guide">
+<h2>这是离线体验</h2>
+<p>页面来自小程序模板，使用固定示例日期。这里不会访问相机、账号、网络或手表，刷新即可还原。</p>
+<p>要看自己的数据，请用 Xcode 安装正式工程，点手表图标连接 Apple 健康。微信端需要用自己的服务器配对。</p>
+<small>肌群图改编自 BodyParts3D，© The Database Center for Life Science，CC BY 4.0。对部分网格进行了精简、镜像和着色，补充了示意结构。<br>dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html<br>creativecommons.org/licenses/by/4.0/</small>
+<button onclick="document.getElementById('guide').close()">返回体验</button>
+</dialog>
+<!--program-->
+</body>
+</html>

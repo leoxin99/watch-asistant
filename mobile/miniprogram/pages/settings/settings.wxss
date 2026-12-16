@@ -1,0 +1,19 @@
+.line-input {
+  width: 100%;
+  margin: 30rpx 0 13rpx;
+  border-radius: 23rpx;
+  background: var(--bg);
+  padding: 10rpx 20rpx;
+  min-height: 92rpx;
+  font-size: 29rpx;
+}
+.privacy {
+  width: 100%;
+  min-height: 59rpx;
+}
+.action + .text-btn {
+  margin-top: 16rpx;
+}
+.hint {
+  word-break: break-word;
+}

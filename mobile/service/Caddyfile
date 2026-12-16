@@ -1,0 +1,11 @@
+# Replace example.org with your own approved domain. Leave request logging disabled.
+wrist.example.org {
+	@private path /v1/*
+	handle @private {
+		request_body {
+			max_size 4194304
+		}
+		reverse_proxy 127.0.0.1:8787
+	}
+	respond 404
+}

@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/today/today", "pages/workouts/workouts", "pages/trends/trends",
+    "pages/record/record", "pages/session/session", "pages/meal/meal", "pages/settings/settings"
+  ],
+  "window": {
+    "navigationBarTitleText": "腕记",
+    "navigationBarTextStyle": "@navText",
+    "navigationBarBackgroundColor": "@page",
+    "backgroundColor": "@page",
+    "backgroundTextStyle": "@pullText"
+  },
+  "tabBar": {
+    "color": "@muted",
+    "selectedColor": "#0873ed",
+    "backgroundColor": "@paper",
+    "borderStyle": "@border",
+    "list": [
+      { "pagePath":"pages/today/today", "text":"今天", "iconPath":"assets/today.png", "selectedIconPath":"assets/today-selected.png" },
+      { "pagePath":"pages/workouts/workouts", "text":"训练", "iconPath":"assets/lift.png", "selectedIconPath":"assets/lift-selected.png" },
+      { "pagePath":"pages/trends/trends", "text":"趋势", "iconPath":"assets/trend.png", "selectedIconPath":"assets/trend-selected.png" }
+    ]
+  },
+  "style":"v2",
+  "darkmode":true,
+  "themeLocation":"theme.json",
+  "lazyCodeLoading": "requiredComponents",
+  "networkTimeout": {"request": 42000},
+  "__usePrivacyCheck__": true,
+  "sitemapLocation":"sitemap.json"
+}

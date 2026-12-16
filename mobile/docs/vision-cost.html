@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; connect-src 'none';"
+    />
+    <title>腕记 · 拍照识餐费用试算</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #152539;
+        --sub: #546981;
+        --line: #e0e8f0;
+        --bg: #f1f5fa;
+        --card: white;
+        --blue: #005ac4;
+        --pale: #e8f3ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          15px/1.65 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft Yahei',
+          sans-serif;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1000px;
+        padding: 44px 28px;
+        margin: auto;
+      }
+      header {
+        margin-bottom: 22px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 39px);
+        letter-spacing: -0.05em;
+        line-height: 1.3;
+        margin: 7px 0 11px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+      }
+      header div {
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--blue);
+        letter-spacing: 0.1em;
+      }
+      p,
+      small {
+        color: var(--sub);
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 4px;
+      }
+      button {
+        font: inherit;
+        border: 1px solid var(--line);
+        color: var(--blue);
+        border-radius: 14px;
+        background: var(--card);
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      button:hover {
+        background: var(--pale);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      section,
+      aside {
+        background: var(--card);
+        padding: 26px;
+        border-radius: 24px;
+        box-shadow: 0 3px 15px #26426605;
+      }
+      label {
+        display: block;
+        font-weight: 550;
+        margin-bottom: 12px;
+      }
+      input {
+        font: inherit;
+        color: var(--ink);
+        font-weight: 500;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        padding: 9px 13px;
+        min-width: 0;
+        width: 100%;
+        background: var(--bg);
+        font-size: 17px;
+        display: block;
+        margin-top: 5px;
+      }
+      input:invalid {
+        border-color: #d3374b;
+      }
+      input[type='range'] {
+        accent-color: var(--blue);
+        padding: 0;
+        cursor: pointer;
+        margin: 15px 0 22px;
+      }
+      output {
+        color: var(--blue);
+        float: right;
+      }
+      .half {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 14px;
+      }
+      .bill {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding-top: 13px;
+        border-top: 1px solid var(--line);
+      }
+      .bill strong {
+        font-size: 22px;
+        white-space: nowrap;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .bill small {
+        display: block;
+      }
+      .bill a {
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .note {
+        background: var(--pale);
+        padding: 12px 15px;
+        border-radius: 14px;
+        margin: 15px 0;
+        color: var(--blue);
+        font-size: 14px;
+      }
+      .label {
+        font-weight: 550;
+      }
+      aside {
+        margin-top: 18px;
+      }
+      aside p + p {
+        margin-top: 10px;
+      }
+      footer {
+        font-size: 13px;
+        color: var(--sub);
+        margin: 20px 0;
+      }
+      small {
+        font-size: 13px;
+        font-weight: 400;
+      }
+      #warn {
+        color: #b14719;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #78b2ff;
+        outline-offset: 2px;
+      }
+      @media (max-width: 770px) {
+        main {
+          padding: 24px 15px;
+        }
+        .cards {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        section,
+        aside {
+          padding: 18px;
+          border-radius: 20px;
+        }
+        .bill strong {
+          font-size: 20px;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #edf5ff;
+          --sub: #abbcd1;
+          --line: #34435a;
+          --bg: #0d1726;
+          --card: #182436;
+          --blue: #8ebeff;
+          --pale: #233754;
+        }
+        #warn {
+          color: #ffb08a;
+        }
+      }
+      @media print {
+        .presets {
+          display: none;
+        }
+        main {
+          padding: 0;
+        }
+        section,
+        aside {
+          border: 1px solid var(--line);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>腕记　/　预算工具　·　2026.12.17</div>
+        <h1>每月拍照记餐，花多少钱？</h1>
+        <p>修改张数或用量即可比较。费用只在当前页面计算，不连接模型，不用填写密钥。</p>
+      </header>
+      <div class="cards">
+        <section>
+          <h2>你的用量</h2>
+          <div class="presets">
+            <button data-count="90">单人 90 张</button><button data-count="180">双人 180 张</button
+            ><button data-count="1000">测试 1,000 张</button>
+          </div>
+          <label
+            >每月合计张数<input type="number" id="n" min="0" max="1000000" step="1" required value="90"
+          /></label>
+          <div class="half">
+            <label
+              >每张输入 token<input id="tin" type="number" min="1" max="32000" step="1" required value="1500"
+            /></label>
+            <label
+              >每张输出 token<input id="tout" type="number" min="1" max="1300" step="1" required value="400"
+            /></label>
+          </div>
+          <label
+            >DeepSeek 高峰占比 <output id="part"></output
+            ><input id="peak" type="range" min="0" max="100" step="5" value="50"
+          /></label>
+          <label
+            >另计云服务月费（元）<input
+              id="base"
+              type="number"
+              min="0"
+              max="100000"
+              step="0.01"
+              required
+              value="0"
+          /></label>
+          <div class="presets">
+            <button data-base="0">先试免费环境</button><button data-base="19.9">个人版 ¥19.90</button>
+          </div>
+          <small
+            >输入包括图片和提示词。默认值为预算假设，实际使用请换成账单的每张平均数。小程序默认每人每月限 100
+            张，共享上限 200 张。</small
+          >
+        </section>
+        <section aria-live="polite">
+          <h2>每月预算 · 人民币</h2>
+          <div id="warn" role="status"></div>
+          <div id="rows"></div>
+          <p class="note" id="suggest"></p>
+          <p>
+            薄荷科学 AI 的图片、详情查询和失败计费需单独确认。<a
+              rel="noreferrer"
+              href="https://api.boohee.com/open-interface/v1/string/market_page?title=boohee_ai_service"
+              >查看协议</a
+            >
+          </p>
+        </section>
+      </div>
+      <aside>
+        <h2>读懂这笔账</h2>
+        <p>
+          月模型费 = 张数 ×（输入 token × 输入价 + 输出 token × 输出价）÷
+          1,000,000。表中总额加上你填写的云服务费。未抵扣缓存命中与赠送额度，不含超额、重拍、网络或备案费用。小额保留四位小数。
+        </p>
+        <p>
+          北京地域千问 3.7 Flash 单次输入不超过 32K 时，每百万输入 / 输出为 0.20 / 0.80 元。DeepSeek Flash
+          的空闲时段是 1 / 4 元，高峰时段是 2 / 8 元。北京时间周一至周五（中国法定节假日除外）09:00—12:00 和
+          14:00—18:00 为高峰。智谱 GLM-4.6V-Flash 仅按当前免费可用额度内测算。
+        </p>
+        <p>
+          <a href="https://cloudbase.net/pricing" rel="noreferrer">微信云开发所用的 CloudBase</a>
+          官网显示免费环境每月 3,000 资源点，个人版限时 19.9
+          元/月。请核对账号实际可用环境、配置、续期与消耗，不能保证免费额度覆盖指定张数。
+        </p>
+      </aside>
+      <footer>
+        价格依据为链接中的官方口径。以实际出账为准。计费低不代表识别更准。餐食估算不能用作医疗决定。
+      </footer>
+    </main>
+    <script>
+      const by = (id) => document.getElementById(id)
+      const round = (x) =>
+        '¥' + x.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+      function update() {
+        const peak = Number(by('peak').value)
+        by('part').textContent = peak + '%'
+        by('rows').replaceChildren()
+        by('suggest').hidden = true
+        const inputs = ['n', 'tin', 'tout', 'base'].map(by)
+        if (inputs.some((el) => !el.validity.valid)) {
+          by('warn').textContent = '请完整填写非负数。每张输入 1–32,000，输出 1–1,300，张数为整数。'
+          return
+        }
+        const [n, a, b, fee] = inputs.map((el) => Number(el.value))
+        by('warn').textContent =
+          n > 200
+            ? '超过默认共享上限。这里只显示理论成本，不会自动提额。'
+            : n > 100
+              ? '超过默认单人上限，多人使用请按账号分别核对。'
+              : ''
+        const ds = (n * (a + 4 * b)) / 1e6
+        const prices = [
+          ['千问 3.7 Flash', ds * 0.2, 'https://help.aliyun.com/zh/model-studio/model-pricing'],
+          [
+            'DeepSeek Flash',
+            ds * (1 + peak / 100),
+            'https://api-docs.deepseek.com/zh-cn/quick_start/pricing',
+          ],
+          ['智谱 GLM-4.6V-Flash', 0, 'https://docs.bigmodel.cn/cn/guide/models/free/glm-4.6v-flash'],
+        ]
+        for (const [name, cost, url] of prices) {
+          const row = document.createElement('div'),
+            wrap = document.createElement('div'),
+            link = document.createElement('a'),
+            note = document.createElement('small'),
+            total = document.createElement('strong')
+          row.className = 'bill'
+          link.textContent = name + ' ↗'
+          link.href = url
+          link.rel = 'noreferrer'
+          note.textContent =
+            (name.startsWith('智谱') ? '免费额度内' : '模型 ' + round(cost)) + ' + 云服务 ' + round(fee)
+          total.textContent = round(cost + fee)
+          wrap.append(link, note)
+          row.append(wrap, total)
+          by('rows').append(row)
+        }
+        by('suggest').hidden = false
+        by('suggest').textContent =
+          '若全部在空闲或高峰时段调用，DeepSeek 模型费为 ' +
+          round(ds) +
+          ' 至 ' +
+          round(ds * 2) +
+          '。单看模型费，千问约为 ' +
+          round(ds * 0.2) +
+          '。'
+      }
+      document.querySelectorAll('input').forEach((x) => x.addEventListener('input', update))
+      document.querySelectorAll('button').forEach((x) =>
+        x.addEventListener('click', () => {
+          if (x.dataset.count) by('n').value = x.dataset.count
+          else by('base').value = x.dataset.base
+          update()
+        }),
+      )
+      update()
+    </script>
+  </body>
+</html>

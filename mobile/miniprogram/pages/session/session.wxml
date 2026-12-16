@@ -1,0 +1,94 @@
+<view class="screen">
+  <button wx:if="{{notice}}" class="notice" bindtap="settings">{{notice}}</button>
+  <view wx:if="{{missing}}" class="panel">当前记录已更新或不再可见，请返回训练列表。</view>
+  <block wx:else>
+    <view class="lead">{{s.title}}</view>
+    <view class="fine">{{s.date}}　{{s.start}} · {{s.manual?'器械补录':source}}</view>
+    <view class="panel">
+      <view class="metric-row">
+        <view class="metric"><view class="metric-title">计时时长</view><view class="num">{{s.duration}}</view></view>
+        <view class="metric"><view class="metric-title">平均心率</view><view class="num">{{s.avgHR}}</view></view>
+        <view class="metric"><view class="metric-title">最高心率</view><view class="num">{{s.maxHR}}</view></view>
+      </view>
+      <view wx:if="{{s.distance!='—'}}" class="line"><text class="muted">距离</text><text class="strong">{{s.distance}}</text></view>
+      <view wx:if="{{s.pace}}" class="line"><text class="muted">平均配速 · 按计时</text><text class="strong">{{s.pace}}</text></view>
+      <view wx:if="{{s.hint}}" class="hint orange">{{s.hint}}</view>
+      <view class="hint">心率单位为次/分，缺项显示为 —。</view>
+    </view>
+    <block wx:if="{{s.kind=='strength'}}">
+      <view class="section"><text>工作组</text><text class="small">{{s.sets}} 组</text></view>
+      <view class="panel">
+        <block wx:if="{{s.stale}}">
+          <view class="orange">手表原值已更新，旧修正暂停使用。核对后可恢复原值再修改。</view>
+          <view wx:for="{{suspended}}" wx:key="index" class="hint">旧修正 · {{item.title}}　{{item.text}}</view>
+          <view class="split"/>
+        </block>
+        <view wx:if="{{!rows.length}}" class="hint">手表未提供动作细节。可补记实际完成的组数、次数和负重。</view>
+        <button class="row" wx:for="{{rows}}" wx:key="index" bindtap="edit" data-index="{{index}}" disabled="{{!s.id||s.stale||!canEdit}}">
+          <view class="ordinal">{{index+1}}</view>
+          <view class="grow"><view class="strong">{{item.title}}</view><view class="meta">{{item.text}}</view></view>
+          <text wx:if="{{item.edited}}" class="date-pill">已改</text>
+          <image class="chev" src="/assets/i-chev.png"/>
+        </button>
+        <button wx:if="{{more}}" class="text-btn" bindtap="next">展开更多工作组</button>
+        <view class="hint" wx:if="{{s.ungrouped}}">{{s.ungrouped}} 组缺少动作，补记时将优先认领这些组。</view>
+        <button wx:if="{{s.id}}" bindtap="edit" data-index="{{total}}" class="text-btn" disabled="{{!canEdit||s.stale}}"><image class="ico" src="/assets/i-add.png"/>补记动作</button>
+        <view wx:else class="hint">缺少稳定记录编号，暂时仅供查看。</view>
+        <block wx:if="{{s.changed||s.stale}}">
+          <view class="split"/>
+          <button bindtap="history" class="text-btn">{{history?'收起':'查看'}}手表工作组</button>
+          <view wx:if="{{history}}">
+            <view wx:for="{{original}}" wx:key="index" class="hint">{{item.title}}　{{item.text}}</view>
+          </view>
+          <button bindtap="reset" class="text-btn red" disabled="{{!canEdit}}">恢复这场的手表记录</button>
+        </block>
+      </view>
+      <view class="fine">点动作可以修改整组或其中一组。仅用于腕记统计，保留手表记录。</view>
+    </block>
+    <view class="panel">
+      <button class="text-btn" bindtap="toggleFields">{{fields?'收起':'查看'}}来源字段</button>
+      <block wx:if="{{fields}}">
+        <view wx:if="{{pageCount>1}}" class="spread">
+          <button class="text-btn" data-delta="-1" bindtap="part" disabled="{{!part}}">上一段</button>
+          <text>{{part+1}} / {{pageCount}}</text>
+          <button class="text-btn" data-delta="1" bindtap="part" disabled="{{part+1>=pageCount}}">下一段</button>
+        </view>
+        <text class="code" user-select="{{true}}">{{raw}}</text>
+      </block>
+    </view>
+  </block>
+</view>
+<block wx:if="{{open}}">
+  <view class="veil" bindtap="dismiss" catchtouchmove="hold"/>
+  <view class="sheet">
+    <view class="spread heading">
+      <button class="text-btn" wx:if="{{chooser}}" bindtap="choose">返回</button>
+      <button class="text-btn" wx:else bindtap="dismiss">取消</button>
+      <text class="title">{{chooser?'选择动作':append?'补记动作':'修正动作'}}</text>
+      <button class="text-btn strong" wx:if="{{!chooser}}" bindtap="save" disabled="{{!canEdit}}" loading="{{busy}}">保存</button>
+      <view class="spacer" wx:else/>
+    </view>
+    <block wx:if="{{chooser}}">
+      <view class="picker">
+        <button wx:for="{{groups}}" wx:key="*this" data-index="{{index}}" class="{{group==index?'on':''}}" bindtap="category">{{item}}</button>
+      </view>
+      <scroll-view scroll-y="{{true}}" class="choices">
+        <button wx:for="{{options}}" wx:key="title" bindtap="select" data-index="{{index}}" class="row">
+          <view class="grow">{{item.title}}</view>
+          <text class="small">{{item.source}}</text>
+          <image wx:if="{{item.title==moveName}}" class="ico" src="/assets/i-check.png"/>
+        </button>
+      </scroll-view>
+    </block>
+    <block wx:else>
+      <button class="field line" bindtap="choose"><text>动作</text><text class="grow right tone">{{moveName}}</text><image class="chev" src="/assets/i-chev.png"/></button>
+      <view class="field" wx:if="{{scope.length>2}}"><text>修改范围</text><picker range="{{scope}}" value="{{which}}" bindchange="scope">{{scope[which]}} 〉</picker></view>
+      <view class="field" wx:if="{{!which}}"><text>组数</text><input data-key="sets" type="number" value="{{sets}}" bindinput="field" maxlength="3" cursor-spacing="80"/></view>
+      <view class="field"><text>每组次数</text><input data-key="reps" type="number" value="{{reps}}" bindinput="field" placeholder="选填" maxlength="4" cursor-spacing="80"/></view>
+      <view class="field"><text>自重</text><switch checked="{{bw}}" color="#087cf1" bindchange="bw"/></view>
+      <view class="field" wx:if="{{!bw}}"><text>重量 · kg</text><input data-key="kg" type="digit" value="{{kg}}" placeholder="选填" bindinput="field" cursor-spacing="90"/></view>
+      <view class="hint">只改一组时拆开前后记录，总组数不变。留空表示未知。</view>
+      <button class="text-btn red" wx:if="{{remove}}" bindtap="drop" disabled="{{!canEdit}}">删除这条补记</button>
+    </block>
+  </view>
+</block>

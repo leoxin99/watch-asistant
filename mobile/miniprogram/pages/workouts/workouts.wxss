@@ -1,0 +1,60 @@
+.muscle {
+  background: linear-gradient(119deg, var(--paper) 35%, var(--soft));
+  margin-bottom: 15rpx;
+}
+.spine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+.muscle .stat {
+  margin-top: 16rpx;
+}
+.muscle .stat-num {
+  font-size: 82rpx;
+}
+.muscle-stat {
+  margin-top: 18rpx;
+  font-size: 26rpx;
+}
+.track {
+  background: var(--cloud);
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-top: 8rpx;
+}
+.progress {
+  border-radius: 12rpx;
+  height: 12rpx;
+  background: #0575f0;
+}
+.detail-btn {
+  justify-content: flex-start;
+  margin-top: 13rpx;
+}
+.body {
+  width: 262rpx;
+  height: 470rpx;
+  flex-shrink: 0;
+}
+.tags {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+.chip {
+  padding: 14rpx 20rpx;
+  border-radius: 40rpx;
+  background: var(--soft);
+  color: var(--blue);
+  font-size: 26rpx;
+}
+.chip.active {
+  background: #ff891722;
+  color: var(--orange);
+  font-weight: 600;
+}
+.fine {
+  margin-top: 0;
+}

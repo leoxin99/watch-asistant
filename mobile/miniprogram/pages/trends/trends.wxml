@@ -1,0 +1,86 @@
+<import src="../../templates/common.wxml"/>
+<view class="screen" style="padding-top:{{inset}}px">
+  <template is="top" data="{{caption:'截至 '+trend.asOf,title:'趋势',source,busy,pending,notice}}"/>
+  <view wx:if="{{cloudOnly}}" class="panel">
+    <view class="tag"><image class="ico" src="/assets/i-fork.png"/>最近 7 日饮食</view>
+    <view class="title">已记 {{entries}} 餐</view>
+    <view class="hint">只汇总保存过的餐食，未记录的餐次不按零计算。点日期查看营养明细。</view>
+    <button class="line" wx:for="{{mealDays}}" wx:key="date" data-date="{{item.date}}" bindtap="browseFood">
+      <text class="muted">{{item.date}}</text>
+      <text>{{!item.count?'未记录':item.count+' 餐 · '+(item.calories=='—'?'热量待补':'约 '+item.calories+' 千卡')}}</text>
+    </button>
+    <button class="action" bindtap="meal" disabled="{{!canEdit}}">拍照记餐</button>
+  </view>
+  <block wx:else>
+  <view class="picker">
+    <button wx:for="{{spans}}" wx:key="*this" class="{{item==span?'on':''}}" data-span="{{item}}" bindtap="range">{{item}} 天</button>
+  </view>
+  <view class="space"/>
+  <view class="panel">
+    <view class="spread">
+      <text class="strong">{{trend.title}} · 日均</text>
+      <button class="text-btn all" bindtap="dates">{{trend.n}} / {{trend.span}} 天有效<image class="chev" src="/assets/i-chev.png"/></button>
+    </view>
+    <template is="number" data="{{parts}}"/>
+    <view class="hint">{{trend.comparison}}</view>
+    <view class="hint" wx:if="{{trend.dayScope}}">{{trend.dayScope}}</view>
+    <view class="chart chart-{{metric}} {{span==7?'':'compact'}}" id="bars" bindtouchmove="scrub">
+      <button wx:for="{{trend.bars}}" wx:key="date" class="bar {{index==selected?'selected':''}}" bindtap="select" data-index="{{index}}" aria-label="{{item.day}} {{item.value}}">
+        <text class="tiny" wx:if="{{span==7}}">{{item.tiny}}</text>
+        <view class="stick {{item.missing?'missing':''}}" style="height:{{item.fraction?item.fraction*182:5}}rpx"/>
+        <text class="tiny name" wx:if="{{span==7}}">{{item.label}}</text>
+      </button>
+    </view>
+    <button class="line" bindtap="record" data-date="{{bar.date}}">
+      <text class="muted">{{bar.day}}</text>
+      <text class="grow right strong">{{bar.missing?'未记录':bar.value}}</text>
+      <image class="chev" src="/assets/i-chev.png"/>
+    </button>
+    <view class="picker">
+      <button wx:for="{{metrics}}" wx:key="*this" class="{{metric==index?'on':''}}" data-metric="{{index}}" bindtap="metric">{{item}}</button>
+    </view>
+    <block wx:if="{{list}}">
+      <view class="hint">前 {{span}} 天 · {{trend.previousN}} 天有效 · 日均 {{trend.previous}}</view>
+      <button class="line" wx:for="{{days}}" wx:key="date" bindtap="record" data-date="{{item.date}}">
+        <text class="muted">{{item.day}}</text>
+        <text>{{item.value}}</text>
+      </button>
+      <button class="text-btn" bindtap="dates">收起日期</button>
+    </block>
+  </view>
+  <view class="panel" wx:if="{{!cloudOnly}}">
+    <button class="spread evidence" bindtap="toggleAudit">
+      <view class="tag"><image class="ico" src="/assets/i-watch.png"/>近 7 日记录核对</view>
+      <view class="text-btn">{{audit?'收起':'按日查看'}}<image class="chev" src="/assets/i-down.png"/></view>
+    </button>
+    <view class="hint">{{trend.audit.summary}}</view>
+    <block wx:if="{{audit}}">
+      <view class="hint">所选日期之前的 7 个完整日。睡眠按起床日归类。点一行查看详情。</view>
+      <view class="audit-row muted"><text>日期</text><text>睡眠</text><text>步数</text><text>活动</text></view>
+      <button class="audit-day" wx:for="{{trend.audit.rows}}" wx:key="date" data-date="{{item.date}}" bindtap="record">
+        <view class="audit-row"><text>{{item.short}}</text><text>{{item.sleep}}</text><text>{{item.steps}}</text><text>{{item.activity}}</text></view>
+        <view class="audit-note" wx:if="{{item.flags}}">{{item.flags}}</view>
+      </button>
+      <view class="hint">{{trend.audit.description}}</view>
+    </block>
+  </view>
+  <view class="panel">
+    <button class="spread evidence" bindtap="pairs">
+      <view class="tag purple"><image class="ico" src="/assets/i-moon.png"/>近 {{trend.pairSpan}} 日 · 力量训练与睡眠</view>
+      <image class="chev" src="/assets/i-chev.png"/>
+    </button>
+    <view class="title">{{trend.insight}}</view>
+    <view class="line" wx:for="{{trend.comparisons}}" wx:key="group">
+      <text class="muted">{{item.group}} · {{item.n}} 晚</text><text class="strong">{{item.value}}</text>
+    </view>
+    <view class="hint">个人观察，无法据此判断因果。{{trend.partial?'仅含 Apple 健康可见活动，可能遗漏。':''}}</view>
+    <button class="text-btn sample-link" bindtap="pairs">{{pairs?'收起对照':'核对样本与方法'}}</button>
+    <block wx:if="{{pairs}}">
+      <view class="hint">按最后一场力量训练结束时间分组，只取训练后开始、次日起床的睡眠。每组至少 5 晚才比较。20 点是观察分界。</view>
+      <button class="line" wx:for="{{trend.paired}}" wx:key="date" data-date="{{item.date}}" bindtap="record">
+        <text class="muted">{{item.label}}</text><text>{{item.value}}</text>
+      </button>
+    </block>
+  </view>
+  </block>
+</view>

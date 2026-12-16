@@ -2,6 +2,12 @@
 
 # Watch Assistant
 
+[**在手机上打开腕记**](https://xinlei99.com/wrist/)　·　[微信小程序](mobile/docs/CLOUDBASE.md)　·　[iPhone 与 Apple Watch](mobile/README.md)　·　[识餐选项与费用](mobile/docs/VISION.md)
+
+网页版默认使用合成记录。在右上角「示例数据」打开自己的单人归档，数据只留在当前页面。点「趋势 → 近 7 日记录核对」可区分漏记和已核实的空活动日。Safari 分享菜单可以把腕记添加到主屏幕。
+
+![腕记的今天、训练与趋势页面，数据均为合成示例](mobile/docs/Overview.png)
+
 在手机上看这一周睡得怎样、练了多少，以及哪些变化值得回看。每个实例归一个人使用，接入 **Garmin 中国站** 或 **Apple 健康**。看板和统计在自己的服务器上运行。
 
 <img src="docs/dashboard.png" alt="合成数据演示，左侧为七日记录，右侧为睡眠、静息心率与关联分析" width="100%">

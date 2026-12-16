@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "趋势",
+  "enableShareAppMessage": false,
+  "enableShareTimeline": false,
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true
+}

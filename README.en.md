@@ -2,6 +2,12 @@
 
 # Watch Assistant
 
+[**Open Wrist on your phone**](https://xinlei99.com/wrist/) · [WeChat Mini Program and native iPhone app](mobile/README.en.md) · [Photo providers and pricing](mobile/docs/VISION.md)
+
+The hosted dashboard starts with synthetic records. Open your own single-person archive in the source menu for in-memory analysis. The seven-day review distinguishes unconfirmed days from a verified empty activity list. Use Share in Safari to add Wrist to your Home Screen.
+
+![Today, strength training and trends using the synthetic record set](mobile/docs/Overview.png)
+
 Review sleep, exercise and changes in resting heart rate on a phone. Each installation serves one person and one source, either **Garmin China** or **Apple Health**. The dashboard and statistics run on your own server. The interface currently uses Chinese.
 
 <img src="docs/dashboard.png" alt="Synthetic seven-day activity log, sleep chart and personal baseline" width="100%">

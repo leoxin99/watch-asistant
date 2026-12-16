@@ -1,0 +1,58 @@
+<import src="../../templates/common.wxml"/>
+<view class="screen" style="padding-top:{{inset}}px">
+  <template is="top" data="{{title:'训练',caption,source,busy,pending,notice}}"/>
+  <view class="panel" wx:if="{{cloudOnly}}">
+    <view class="title">当前仅记录饮食</view>
+    <view class="hint">微信云识餐不读取手表。要核对睡眠和训练，请在腕记网页打开自己的归档，或使用 iPhone 配对同步。</view>
+    <button class="text-btn" bindtap="settings">数据与隐私</button>
+  </view>
+  <block wx:else>
+  <view class="panel muscle">
+    <view class="spine">
+      <view class="grow">
+        <view class="tag"><image class="ico" src="/assets/i-lift.png"/>力量训练</view>
+        <view class="stat"><text class="stat-num">{{training.total==null?'—':training.total}}</text> 组</view>
+        <view wx:for="{{training.top}}" wx:key="id" class="muscle-stat">
+          <view class="spread"><text>{{item.name}}</text><text class="strong">{{item.count}} 组</text></view>
+          <view class="track"><view class="progress" style="width:{{item.fraction*100}}%"/></view>
+        </view>
+        <view wx:if="{{!training.top.length}}" class="hint">记录工作组后可查看主练部位。</view>
+        <button class="text-btn detail-btn" bindtap="details">{{full?'收起肌群':'查看肌群'}}<image class="chev" src="/assets/i-chev.png"/></button>
+      </view>
+      <canvas wx:if="{{graphics}}" id="figure" class="body" type="webgl" disable-scroll="{{true}}" bindtouchstart="begin"
+        catchtouchmove="turn" bindtouchend="end" bindtouchcancel="end" aria-label="主练肌群示意，拖动旋转或点按翻面"/>
+    </view>
+    <view wx:if="{{training.unknown || training.unclassified}}" class="hint">另有 {{training.unknown}} 场组数未知，{{training.unclassified}} 组待分类。</view>
+    <block wx:if="{{full}}">
+      <view class="split"/>
+      <view class="tags"><button wx:for="{{training.muscles}}" wx:key="tag" class="chip {{selected==item.tag?'active':''}}" bindtap="focus" data-tag="{{item.tag}}">{{item.name}}</button></view>
+      <view wx:if="{{chosen}}">
+        <view class="hint">{{chosen.name}} · 训练来源</view>
+        <button class="line" wx:for="{{chosen.rows}}" wx:key="index" data-date="{{item.date}}" bindtap="record">
+          <text class="muted">{{item.date}}</text><text class="grow">{{item.label}}</text><text>{{item.sets}} 组</text>
+        </button>
+        <view class="spread">
+          <button wx:if="{{chosen.previous}}" class="text-btn" data-step="-1" bindtap="sourcePage">较新记录</button>
+          <button wx:if="{{chosen.more}}" class="text-btn" data-step="1" bindtap="sourcePage">较早记录</button>
+        </view>
+      </view>
+      <view class="split"/>
+      <view wx:for="{{training.groups}}" wx:key="id" class="line"><text>{{item.name}}</text><text>{{item.count}} 组</text></view>
+      <view class="hint">一个工作组按动作主类别统计一次，可能涉及多个肌群。图示不能衡量力量、损伤或恢复情况。</view>
+      <view class="hint">改编自 BodyParts3D，© The Database Center for Life Science，CC BY 4.0。来源与修改说明见数据与隐私。</view>
+    </block>
+  </view>
+  <view class="fine">按已记录动作归类。{{graphics?'拖动旋转，点按翻面。':'此设备可用肌群文字列表。'}}</view>
+  <view class="section">近期训练</view>
+  <view class="picker">
+    <button wx:for="{{options}}" wx:key="*this" class="{{tab==index?'on':''}}" bindtap="filter" data-index="{{index}}">{{item}}</button>
+  </view>
+  <view class="space"/>
+  <view class="panel card-list" wx:if="{{rows.length}}">
+    <button wx:if="{{previous}}" class="text-btn" bindtap="earlier">显示较新的活动</button>
+    <template is="activities" data="{{rows,same:false}}"/>
+    <button wx:if="{{more}}" class="text-btn" bindtap="more">显示更早的活动</button>
+  </view>
+  <view class="panel hint" wx:else>未见这类活动，换一个筛选条件试试。</view>
+  </block>
+</view>

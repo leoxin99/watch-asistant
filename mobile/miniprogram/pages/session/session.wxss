@@ -1,0 +1,41 @@
+.ordinal {
+  width: 57rpx;
+  height: 57rpx;
+  background: var(--soft);
+  color: var(--blue);
+  border-radius: 19rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 650;
+}
+.metric-row .num {
+  font-size: 37rpx;
+}
+.lead + .fine {
+  margin: 7rpx 0 22rpx;
+}
+.heading {
+  margin-bottom: 20rpx;
+}
+.spacer {
+  width: 54rpx;
+}
+.sheet {
+  padding-top: 17rpx;
+}
+.sheet .field {
+  font-size: 32rpx;
+}
+.choices {
+  height: 780rpx;
+  max-height: 57vh;
+  margin-top: 20rpx;
+}
+.choices .row {
+  min-height: 95rpx;
+}
+.picker button {
+  font-size: 25rpx;
+}

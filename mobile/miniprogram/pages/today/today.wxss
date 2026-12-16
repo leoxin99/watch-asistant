@@ -1,0 +1,74 @@
+.hero {
+  width: 100%;
+  height: 308rpx;
+  color: #fff;
+  position: relative;
+  border-radius: 45rpx;
+  overflow: hidden;
+  background: #282867;
+}
+.fjord {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-content {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 36rpx 39rpx;
+}
+.hero .tag {
+  font-size: 29rpx;
+}
+.hero .tag .ico {
+  width: 31rpx;
+  height: 31rpx;
+}
+.hero .stat-num {
+  font-size: 86rpx;
+}
+.hero .stat-word {
+  font-size: 31rpx;
+}
+.night-note {
+  font-size: 26rpx;
+  letter-spacing: 0.3rpx;
+}
+.link {
+  font-size: 25rpx;
+  line-height: 42rpx;
+  color: var(--blue);
+  gap: 8rpx;
+  margin-top: 15rpx;
+  justify-content: flex-start;
+}
+.today .section {
+  margin-top: 23rpx;
+}
+.yesterday {
+  padding-bottom: 20rpx;
+}
+.yesterday .split {
+  margin-bottom: 4rpx;
+}
+.yesterday .row {
+  padding: 17rpx 0 7rpx;
+}
+.food-total {
+  display: flex;
+  width: 100%;
+  gap: 20rpx;
+  justify-content: flex-start;
+  padding-top: 22rpx;
+  padding-bottom: 22rpx;
+}
+.food-total .lead {
+  font-size: 39rpx;
+}

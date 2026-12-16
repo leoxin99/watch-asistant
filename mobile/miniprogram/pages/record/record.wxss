@@ -1,0 +1,30 @@
+.toolbar {
+  margin-bottom: 22rpx;
+}
+.stat {
+  margin: 24rpx 0 5rpx;
+}
+.slices {
+  display: flex;
+  overflow: hidden;
+  min-height: 26rpx;
+  border-radius: 16rpx;
+  margin: 32rpx 0 17rpx;
+}
+.dot {
+  width: 17rpx;
+  height: 17rpx;
+  border-radius: 50%;
+}
+.stage-0 {
+  background: #674ee4;
+}
+.stage-1 {
+  background: #378dff;
+}
+.stage-2 {
+  background: #22c5de;
+}
+.stage-3 {
+  background: #ff9a4b;
+}

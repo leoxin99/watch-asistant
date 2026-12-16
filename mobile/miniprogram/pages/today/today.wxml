@@ -1,0 +1,45 @@
+<import src="../../templates/common.wxml"/>
+<view class="screen today" style="padding-top:{{inset}}px">
+  <template is="top" data="{{caption,title:'今天',source,busy,pending,notice}}"/>
+  <block wx:if="{{!cloudOnly}}">
+  <button class="hero" bindtap="sleep" aria-label="睡眠详情，{{night.title}}，{{night.note}}">
+    <image class="fjord" src="/assets/fjord.png" mode="aspectFill"/>
+    <view class="hero-content">
+      <view class="spread"><view class="tag"><image class="ico" src="/assets/white-moon.png"/>{{stale?'快照当夜':'昨夜睡眠'}}</view><image class="chev" src="/assets/white-chev.png"/></view>
+      <template is="number" data="{{parts}}"/>
+      <view class="night-note">{{night.note}}</view>
+    </view>
+  </button>
+  <button class="link" wx:if="{{demo}}" bindtap="settings">连接手表或启用微信云识餐<image class="chev" src="/assets/i-chev.png"/></button>
+  <view wx:elif="{{stale}}" class="hint">手表摘要截至 {{date}}。可在 iPhone 上刷新并同步。</view>
+  <view class="section">
+    <text>{{stale?'快照前日':'昨天'}}</text>
+    <button class="text-btn" bindtap="record" data-date="{{day.date}}">{{day.label}}<image class="chev" src="/assets/i-chev.png"/></button>
+  </view>
+  <view class="panel yesterday">
+    <template is="stats" data="{{day}}"/>
+    <view class="split"/>
+    <template is="activities" data="{{rows:day.activities,same:true}}"/>
+    <view wx:if="{{!day.activities.length||day.partial}}" class="hint">{{day.note}}</view>
+  </view>
+  </block>
+  <view class="panel" wx:else>
+    <view class="tag"><image class="ico" src="/assets/i-camera.png"/>微信云识餐</view>
+    <view class="lead">{{vendor||'请核对识餐服务'}}</view>
+    <view class="hint">{{savedLocal?'仅在本机加密保留餐食。':'临时模式。'}}照片需逐张确认，不读取手表。</view>
+    <button class="text-btn" bindtap="settings">查看用量与隐私</button>
+  </view>
+  <view class="section">
+    <text>今日饮食</text>
+    <button class="text-btn" bindtap="history">已记 {{food.count}} 餐<image class="chev" src="/assets/i-chev.png"/></button>
+  </view>
+  <button class="panel food-total" wx:if="{{food.count}}" bindtap="history">
+    <view class="badge food"><image class="ico" src="/assets/i-fork.png"/></view>
+    <view class="grow">
+      <view class="lead">{{food.calories=='—'?'热量待补':'约 '+food.calories+' 千卡'}}</view>
+      <view class="meta ellipsis">{{food.meals[0].slotTitle}} · {{food.meals[0].title}}{{food.count>1?' 等':''}}</view>
+    </view>
+    <image class="chev" src="/assets/i-chev.png"/>
+  </button>
+  <button class="action" bindtap="meal" disabled="{{!canEdit}}"><image class="ico" src="/assets/white-camera.png"/>拍照记餐</button>
+</view>

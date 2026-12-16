@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>腕记 · 识餐 API 用量与预算</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f4fa,#0d1119);--paper:light-dark(white,#171d2a);--ink:light-dark(#101c35,#f4f7ff);--blue:light-dark(#005ac6,#87c0ff);--mute:light-dark(#52627d,#b3c2db);--soft:light-dark(#edf4ff,#223451);--line:light-dark(#dae3f0,#303c50)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(940px,94%);margin:32px auto 60px}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header{margin:0 4px 24px}h1{font-size:clamp(27px,4.8vw,36px);line-height:1.3;letter-spacing:-.9px;margin:5px 0}h2{font-size:20px;margin:0 0 12px}p{margin:10px 0}.small,p,li,summary{color:var(--mute);font-size:14px}.top{color:var(--blue);font-weight:650;font-size:15px}section,.result{padding:24px;border-radius:24px;background:var(--paper)}.result{background:linear-gradient(120deg,#211d59,#3e55ae);color:#fff;margin:0 0 18px}.result p{color:#e2e9ff}.result small{font-size:14px;font-weight:400}.num{font-size:clamp(29px,4.7vw,45px);line-height:1.25;letter-spacing:-1px;font-weight:700}.row .value{flex:1;min-width:150px}.row .value:first-child{flex:1.15}.value+div{border-left:1px solid #ffffff42;padding-left:22px}.panels{display:grid;grid-template-columns:1fr 1fr;gap:17px}form{padding:0;margin:0}label{font-size:14px;font-weight:560;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:61px;border-bottom:1px solid var(--line)}input,select,button{font:inherit;font-weight:540;outline-offset:3px;background:var(--bg);border:0;border-radius:11px;color:var(--ink);padding:10px;min-height:42px;min-width:0}input,select{text-align:right;width:42%;font-size:16px}select{width:52%;font-size:14px}input:invalid{outline:2px solid #d84444}button{font-size:14px;cursor:pointer}.active,button[aria-pressed="true"]{background:#0068db;color:white}button:hover{filter:brightness(.94)}.budget{background:var(--soft);padding:16px;border-radius:16px;margin-top:18px}.budget b{color:var(--blue);font-size:18px}section:last-child{margin-top:17px}a{color:var(--blue);text-decoration:none;border-bottom:1px solid currentColor}ol{padding-left:22px}li{margin-bottom:9px}nav{gap:14px;font-size:14px}details{margin:15px 0}summary{cursor:pointer}small{letter-spacing:0}output{display:block}.muted{color:var(--mute)}[hidden]{display:none!important}
+@media(max-width:760px){main{margin-top:20px;width:calc(100% - 28px)}.panels{grid-template-columns:1fr}section,.result{padding:19px}.row .value{min-width:100px}.value:last-child{flex-basis:100%;border:0;border-top:1px solid #ffffff42;padding:12px 0 0}.value+div{padding-left:12px}.value:last-child{padding-left:0}label{font-size:14px}.num{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="top">腕记　/　费用测算</div><h1>拍照记餐，每月要花多少？</h1><div class="small">按自己的套餐算。所有输入只留在这一页。</div></div>
+<nav aria-label="人数"><button type="button" data-n="1">个人</button><button type="button" data-n="2">两个人</button><button type="button" data-n="100">100 人</button></nav></header>
+<div class="result" aria-live="polite">
+<div class="row">
+<div class="value"><small>每月图片提交</small><div id="images" class="num">—</div></div>
+<div class="value"><small>预计详情查询</small><div id="checks" class="num">—</div></div>
+<div class="value"><small>月度 API 费用估算</small><div id="bill" class="num">待填报价</div></div>
+</div>
+<p id="breakdown"></p>
+</div>
+<form id="fields" autocomplete="off" onsubmit="return false">
+<div class="panels">
+<section>
+<h2>使用量</h2>
+<label>活跃人数<input id="people" min="1" max="1000000" required type="number" value="2"></label>
+<label>每人每天记餐数<input id="meals" min="1" max="20" required type="number" value="3"></label>
+<label>每月使用天数<input id="days" min="1" max="31" required type="number" value="30"></label>
+<label>额外拍摄比例（%）<input id="redo" required min="0" max="300" step="1" type="number" value="10"></label>
+<label>平均每张查询次数<input id="queries" required min="0" max="6" step="0.1" type="number" value="2"></label>
+<p>每餐提交一次。重拍算额外提交，改净重不发图。详情查询均值仅供演算。程序默认每张图最多查询 6 次，可在服务器调低。</p>
+<div class="budget"><b id="quota">—</b><p id="caution"></p></div>
+</section>
+<section>
+<h2>薄荷报价</h2>
+<p>公开条款没有给出可据以采购的统一每图单价。请按开通页或书面报价填写，确认免费才填 0。</p>
+<label>固定月费（元）<input id="fixed" type="number" min="0" max="100000000" step="any" placeholder="未确认"></label>
+<label>查询计费<select id="mode"><option value="unknown">尚未确认</option><option value="included">查询已包含</option><option value="extra">按次另计</option><option value="pooled">两项共用次数</option></select></label>
+<div id="separate">
+<label>每月含图数<input id="included" type="number" min="0" max="1000000000" placeholder="未确认"></label>
+<label>超额单价（元/张）<input id="unit" type="number" min="0" max="100000" step="any" placeholder="未确认"></label>
+</div>
+<div id="pooled" hidden>
+<label>套餐总次数<input id="pool" type="number" min="0" max="1000000000" placeholder="未确认"></label>
+<label>超额单价（元/次）<input id="cost" type="number" min="0" max="100000" step="any" placeholder="未确认"></label>
+<p>仅适用于提交和查询每次都扣一个相同额度、超额同价的合同。</p>
+</div>
+<div id="extra" hidden>
+<label>每月含查询次数<input id="free" min="0" max="1000000000" type="number" placeholder="未确认"></label>
+<label>查询单价（元/次）<input id="price" min="0" step="any" type="number" max="100000" placeholder="未确认"></label>
+</div>
+<div class="budget"><b id="per">待核实计费规则</b><p id="note">报价留空时不会把未知费用按零计算。</p></div>
+</section>
+</div>
+</form>
+<section>
+<div class="row"><h2>向薄荷核对哪些项目</h2><button type="button" id="clear">还原测算</button></div>
+<ol>
+<li>个人档和企业档各能否使用图片识别、详情查询及膳食纤维字段？每项扣多少次或多少积分？</li>
+<li>提交、查询、失败、超时和重拍分别如何结算？有无最低消费、每日频率、并发限制或超额停用？</li>
+<li>iPhone App 和微信小程序能否使用同一企业合同？能否保存营养结果、给用户展示并进行二次计算？</li>
+<li>照片与结果的处理地域、保留期限、第三方清单、退出优化和删除渠道是什么？</li>
+</ol>
+<details><summary>查看估算口径</summary><p>图片数按人数 × 每日餐次 × 天数 ×（1 + 额外拍摄比例）向上取整。查询数按图片数乘平均查询次数向上取整。月费按固定月费加各自超额量乘单价，按合并的服务额度估算。单餐成本按预计记餐数折算。未计税、主机费、阶梯价、积分折算、失败减免或套餐外特殊费用。若不允许超额，需先换套餐。</p></details>
+<nav><a href="https://ai.boohee.com/console/" target="_blank" rel="noopener">薄荷控制台</a><a href="https://ai.boohee.com/solution/diet/#contact" target="_blank" rel="noopener">商务询价</a><a href="https://api.boohee.com/open-interface/v1/string/market_page?title=boohee_ai_service" target="_blank" rel="noopener">服务协议</a><a href="https://ai.boohee.com/docs/?id=dc21070c" target="_blank" rel="noopener">图片识别</a><a href="https://ai.boohee.com/docs/?id=dc8e6244" target="_blank" rel="noopener">查询详情</a></nav>
+</section>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const n=id=>$(id).value===''||!$(id).validity.valid?null:$(id).valueAsNumber
+const fmt=x=>x.toLocaleString('zh-CN')
+const money=x=>'¥'+x.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const buttons=[...document.querySelectorAll('[data-n]')]
+function set(key,value){$(key).textContent=value}
+function update(){
+ const mode=$('mode').value
+ const pooled=mode==='pooled'
+ $('separate').hidden=pooled
+ $('pooled').hidden=!pooled
+ $('extra').hidden=mode!=='extra'
+ for(const b of buttons)b.setAttribute('aria-pressed',String(Number(b.dataset.n)===n('people')))
+ set('bill','待填报价');set('per','待核实计费规则');set('note','报价留空时不会把未知费用按零计算。')
+ if(['people','days','meals','redo','queries'].some(id=>n(id)===null)){
+   set('images','—');set('checks','—');set('breakdown','请填写有效的使用量。');set('quota','—');set('caution','');return
+ }
+ const meals=n('people')*n('days')*n('meals')
+ const images=Math.ceil(meals*(100+n('redo'))/100),checks=Math.ceil(images*Math.round(n('queries')*10)/10)
+ set('images',fmt(images));set('checks',fmt(checks))
+ set('breakdown',fmt(meals)+' 餐，含 '+fmt(images-meals)+' 次额外提交。按每张最多 6 次查询，上界为 '+fmt(images*6)+' 次。')
+ const person=Math.ceil(n('days')*n('meals')*(100+n('redo'))/100)
+ set('quota','每人每月约提交 '+fmt(person)+' 张')
+ const cap=person>100||images>200||n('meals')>6
+ set('caution',cap?'按预期用量可能超出服务器默认提交上限。请先确认报价和预算，再调整配置。':'服务器默认上限为每人每天 6 张、每月 100 张，全服务每月 200 张。它不代表薄荷赠送额度。')
+ const included=n(pooled?'pool':'included'),unit=n(pooled?'cost':'unit')
+ if(n('fixed')===null||included===null||mode==='unknown')return
+ const over=Math.max(0,images+(pooled?checks:0)-included)
+ if(over&&unit===null)return
+ const qover=mode==='extra'?Math.max(0,checks-n('free')):0
+ if(mode==='extra'&&(n('free')===null||qover&&n('price')===null))return
+ const bill=n('fixed')+over*(unit||0)+qover*(n('price')||0)
+ set('bill',money(bill))
+ set('per','预计每餐 ¥'+(bill/meals).toFixed(4))
+ const note=pooled?'合计 '+fmt(images+checks)+' 次，超额 '+fmt(over)+' 次。':'超额图片 '+fmt(over)+' 张，另计查询 '+fmt(qover)+' 次。'
+ set('note',note+'仅按你的输入估算，请以供应商报价为准。')
+}
+for(const b of buttons)b.addEventListener('click',()=>{$('people').value=b.dataset.n;update()})
+$('fields').addEventListener('input',update)
+$('fields').addEventListener('change',update)
+$('clear').onclick=()=>{$('fields').reset();update()}
+update()
+</script>
+</body>
+</html>

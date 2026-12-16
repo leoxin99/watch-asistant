@@ -1,0 +1,53 @@
+<import src="../../templates/common.wxml"/>
+<view class="screen">
+  <button wx:if="{{notice}}" class="notice" bindtap="settings">{{notice}}</button>
+  <view wx:if="{{mode=='food'}}" class="spread toolbar">
+    <picker mode="selector" value="{{idx}}" range="{{dates}}" bindchange="chooseDate">
+      <view class="tag tone">{{day.date}}<image class="chev" src="/assets/i-down.png"/></view>
+    </picker>
+    <button class="text-btn" bindtap="meal" disabled="{{!canEdit}}"><image class="ico" src="/assets/i-camera.png"/>拍照记餐</button>
+  </view>
+  <block wx:else>
+    <view class="panel">
+      <view class="tag purple"><image class="ico" src="/assets/i-moon.png"/>{{day.label}} · 睡眠</view>
+      <template is="number" data="{{parts}}"/>
+      <view class="meta">{{night.range}}</view>
+      <view wx:if="{{night.showBar}}" class="slices">
+        <view wx:for="{{night.stages}}" wx:key="name" class="slice stage-{{index}}" style="width:{{item.fraction*100}}%"/>
+      </view>
+      <view class="line" wx:for="{{night.stages}}" wx:key="name">
+        <view class="tag"><view class="dot stage-{{index}}"/>{{item.name}}</view>
+        <text>{{item.value}}</text>
+      </view>
+      <view wx:if="{{night.score!='—'}}" class="line"><text>设备评分</text><text>{{night.score}}</text></view>
+      <view class="hint">睡眠分期为设备估算，色条显示各阶段总占比。未记录显示为 —。</view>
+    </view>
+    <view class="panel" wx:if="{{mode=='sleep'}}">
+      <view class="title">前 {{night.sample.length}} 个有效夜晚</view>
+      <view class="line"><text class="muted">此前日均</text><text class="strong">{{night.baseline}}</text></view>
+      <view class="hint">不含本次睡眠，按北京时间起床日归档。</view>
+      <button class="line" wx:for="{{night.sample}}" wx:key="date" bindtap="record" data-date="{{item.date}}">
+        <text class="muted">{{item.label}}</text><text>{{item.value}}</text>
+      </button>
+    </view>
+    <view class="panel" wx:if="{{mode=='day'}}">
+      <template is="stats" data="{{day}}"/>
+      <view class="split"/>
+      <view class="line"><text class="muted">最低 / 最高心率</text><text>{{day.low}} / {{day.high}} 次/分</text></view>
+      <view class="line" wx:if="{{day.pressure!='—'}}"><text class="muted">平均压力</text><text>{{day.pressure}}</text></view>
+      <template is="activities" data="{{rows:day.activities,same:true}}"/>
+      <view class="hint" wx:if="{{day.partial||!day.activities.length}}">{{day.note}}</view>
+    </view>
+  </block>
+  <view class="panel" wx:if="{{mode!='sleep'&&food.count}}">
+    <view class="tag orange"><image class="ico" src="/assets/i-fork.png"/>已确认 {{food.count}} 餐</view>
+    <view class="stat"><text class="stat-num">{{food.calories}}</text> 千卡 · 估算</view>
+    <template is="macros" data="{{food}}"/>
+    <template is="meals" data="{{food}}"/>
+  </view>
+  <view wx:elif="{{mode=='food'}}" class="panel hint">当天还没有确认的餐食。</view>
+  <view wx:if="{{mode!='food'}}" class="panel">
+    <button class="text-btn" bindtap="fields">{{showSource?'收起':'查看'}}来源字段</button>
+    <text wx:if="{{showSource}}" class="code" user-select="{{true}}">{{json}}</text>
+  </view>
+</view>

@@ -1,0 +1,76 @@
+<import src="../../templates/common.wxml"/>
+<view class="screen">
+  <canvas wx:if="{{!demo&&photos}}" type="2d" id="encode" class="offscreen"/>
+  <view wx:if="{{error}}" class="notice red">{{error}}</view>
+  <block wx:if="{{stage=='choose'}}">
+    <block wx:if="{{demo}}">
+      <view class="sample">
+        <image src="/assets/meal.webp" class="photo" mode="aspectFill" aria-label="示例餐图，鸡腿肉、米饭和西蓝花" webp="{{true}}"/>
+        <text class="sample-tag">示例</text>
+      </view>
+      <view class="lead center">试记一份午餐</view>
+      <view class="fine center">使用内置餐图和示例结果，不开相机，不上传。</view>
+      <button class="shutter" aria-label="使用示例餐图" bindtap="sample">
+        <view class="shutter-core"><image class="ico" src="/assets/white-camera.png"/></view>
+      </button>
+      <button class="text-btn" bindtap="settings">连接自己的识餐服务</button>
+    </block>
+    <view class="panel" wx:elif="{{!photos}}">
+      <view class="title">先连接识餐服务</view>
+      <view class="fine">微信云识餐可以单独使用，也可以配对自己的个人服务。手表数据需要另行授权。</view>
+      <button class="action" bindtap="settings">配对与用量</button>
+    </view>
+    <view class="panel" wx:else>
+      <view class="lead">拍下自己要吃的一份</view>
+      <view class="fine">尽量露出餐盘边缘，避开人脸、证件和私人资料。选择照片后先预览，再决定是否交给{{recipient}}。</view>
+      <button class="action" bindtap="pick" data-from="camera" loading="{{waiting}}" disabled="{{waiting}}"><image class="ico" src="/assets/white-camera.png"/>现在拍照</button>
+      <button class="text-btn" bindtap="pick" data-from="album" disabled="{{waiting}}">从相册选择</button>
+    </view>
+  </block>
+  <block wx:elif="{{stage=='consent'}}">
+    <image wx:if="{{photo}}" src="{{photo}}" class="photo review" mode="aspectFit" aria-label="即将提交的照片"/>
+    <view class="panel">
+      <view class="title">仅识别这张照片</view>
+      <view class="fine">由 {{host}} 转交{{recipient}}，估算食物、分量与营养。不会附带手表记录或识别历史。云平台与服务商可能按政策保留数据。提交或重拍可能收费。</view>
+      <button class="text-btn" bindtap="privacy">复制{{recipient}}隐私说明链接</button>
+      <button wx:if="{{!submitted||waiting}}" class="action" bindtap="send" disabled="{{submitted||busy}}" loading="{{waiting}}">{{waiting?'正在识别…':'同意发送给'+recipient}}</button>
+      <button class="text-btn" bindtap="retake" disabled="{{waiting}}">重新选图</button>
+    </view>
+  </block>
+  <block wx:elif="{{stage=='review'}}">
+    <view class="panel">
+      <view class="meta">{{result.date}} · {{demo?'示例餐食':'估算'}}</view>
+      <view class="meal-title">{{result.title}}</view>
+      <view class="picker">
+        <button wx:for="{{slots}}" wx:key="*this" bindtap="slot" data-index="{{index}}" class="{{slot==index?'on':''}}">{{item}}</button>
+      </view>
+      <view class="stat"><text class="stat-num">{{result.calories}}</text> 千卡</view>
+      <template is="macros" data="{{food:result}}"/>
+      <view class="split"/>
+      <button class="line" bindtap="weight">
+        <view class="tag"><image class="ico" src="/assets/i-scale.png"/>整餐净重</view>
+        <text class="tone grow right">{{result.weight}}</text>
+        <image class="chev" src="/assets/i-chev.png"/>
+      </button>
+    </view>
+    <view class="panel">
+      <view class="title">识别内容</view>
+      <view wx:for="{{result.detail}}" wx:key="index" class="line"><text>{{item.name}}</text><text class="muted">{{item.grams}}</text></view>
+      <view class="hint">油、调味汁和食材比例会影响估算。缺项显示为「—」。不能用于过敏原筛查或医疗饮食。</view>
+    </view>
+    <view class="hint" wx:if="{{cloudOnly}}">{{savedLocal?'仅写入微信本机加密存储。':'仅本次使用，进程关闭后会消失。'}}不保存餐图。</view>
+    <button class="action" bindtap="save" disabled="{{!canEdit}}" loading="{{busy}}">{{editing?'保存修改':'记入'+slots[slot]}}</button>
+    <button wx:if="{{editing}}" class="text-btn red" bindtap="remove" disabled="{{!canEdit}}">删除这餐</button>
+    <button wx:elif="{{!demo}}" class="text-btn" bindtap="retake">认错了，重新拍摄</button>
+  </block>
+</view>
+<block wx:if="{{weightOpen}}">
+  <view class="veil" bindtap="hideWeight" catchtouchmove="hold"/>
+  <view class="sheet">
+    <view class="spread"><button class="text-btn" bindtap="hideWeight">取消</button><text class="title">整餐净重 · 选填</text><button class="text-btn strong" bindtap="revise">完成</button></view>
+    <view class="number"><input type="digit" value="{{number}}" placeholder="输入可食重量" focus="{{true}}" cursor-spacing="150" bindinput="number"/><text>克</text></view>
+    <view class="hint red" wx:if="{{netError}}">{{netError}}</view>
+    <view class="hint">扣除餐具和没吃完的部分，按原食物比例重算。调整不重复上传图片。</view>
+    <button class="text-btn" data-auto="{{true}}" bindtap="revise">使用照片估重</button>
+  </view>
+</block>

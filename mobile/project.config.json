@@ -1,0 +1,17 @@
+{
+  "description": "腕记 · 微信小程序。选择本目录导入，体验版不需要私人服务。",
+  "projectname": "wrist-mobile",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "miniprogramRoot": "miniprogram/",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "minified": true,
+    "useCompilerPlugins": [],
+    "enhance": true,
+    "uploadWithSourceMap": false
+  },
+  "packOptions": { "ignore": [] }
+}

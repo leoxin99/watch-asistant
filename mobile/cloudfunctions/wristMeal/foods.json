@@ -1,0 +1,222 @@
+{
+  "熟短粒白米饭": {
+    "fdc": 168932,
+    "description": "Rice, white, short-grain, cooked, unenriched",
+    "values": {
+      "kcal": 130.0,
+      "protein": 2.36,
+      "carbs": 28.73,
+      "fat": 0.19,
+      "fiber": null
+    }
+  },
+  "熟长粒糙米饭": {
+    "fdc": 169704,
+    "description": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+    "values": {
+      "kcal": 123.0,
+      "protein": 2.74,
+      "carbs": 25.58,
+      "fat": 0.97,
+      "fiber": 1.6
+    }
+  },
+  "水煮全蛋": {
+    "fdc": 173424,
+    "description": "Egg, whole, cooked, hard-boiled",
+    "values": {
+      "kcal": 155.0,
+      "protein": 12.58,
+      "carbs": 1.12,
+      "fat": 10.61,
+      "fiber": 0.0
+    }
+  },
+  "清水煮西兰花": {
+    "fdc": 169967,
+    "description": "Broccoli, cooked, boiled, drained, without salt",
+    "values": {
+      "kcal": 35.0,
+      "protein": 2.38,
+      "carbs": 7.18,
+      "fat": 0.41,
+      "fiber": 3.3
+    }
+  },
+  "生香蕉": {
+    "fdc": 173944,
+    "description": "Bananas, raw",
+    "values": {
+      "kcal": 89.0,
+      "protein": 1.09,
+      "carbs": 22.84,
+      "fat": 0.33,
+      "fiber": 2.6
+    }
+  },
+  "带皮生苹果": {
+    "fdc": 171688,
+    "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "values": {
+      "kcal": 52.0,
+      "protein": 0.26,
+      "carbs": 13.81,
+      "fat": 0.17,
+      "fiber": 2.4
+    }
+  },
+  "鲜橙": {
+    "fdc": 169097,
+    "description": "Oranges, raw, all commercial varieties",
+    "values": {
+      "kcal": 47.0,
+      "protein": 0.94,
+      "carbs": 11.75,
+      "fat": 0.12,
+      "fiber": 2.4
+    }
+  },
+  "生红番茄": {
+    "fdc": 170457,
+    "description": "Tomatoes, red, ripe, raw, year round average",
+    "values": {
+      "kcal": 18.0,
+      "protein": 0.88,
+      "carbs": 3.89,
+      "fat": 0.2,
+      "fiber": 1.2
+    }
+  },
+  "带皮生黄瓜": {
+    "fdc": 168409,
+    "description": "Cucumber, with peel, raw",
+    "values": {
+      "kcal": 15.0,
+      "protein": 0.65,
+      "carbs": 3.63,
+      "fat": 0.11,
+      "fiber": 0.5
+    }
+  },
+  "鲜草莓": {
+    "fdc": 167762,
+    "description": "Strawberries, raw",
+    "values": {
+      "kcal": 32.0,
+      "protein": 0.67,
+      "carbs": 7.68,
+      "fat": 0.3,
+      "fiber": 2.0
+    }
+  },
+  "鲜蓝莓": {
+    "fdc": 171711,
+    "description": "Blueberries, raw",
+    "values": {
+      "kcal": 57.0,
+      "protein": 0.74,
+      "carbs": 14.49,
+      "fat": 0.33,
+      "fiber": 2.4
+    }
+  },
+  "鲜红绿葡萄": {
+    "fdc": 174683,
+    "description": "Grapes, red or green (European type, such as Thompson seedless), raw",
+    "values": {
+      "kcal": 69.0,
+      "protein": 0.72,
+      "carbs": 18.1,
+      "fat": 0.16,
+      "fiber": 0.9
+    }
+  },
+  "鲜西瓜": {
+    "fdc": 167765,
+    "description": "Watermelon, raw",
+    "values": {
+      "kcal": 30.0,
+      "protein": 0.61,
+      "carbs": 7.55,
+      "fat": 0.15,
+      "fiber": 0.4
+    }
+  },
+  "带皮水煮后去皮土豆": {
+    "fdc": 170438,
+    "description": "Potatoes, boiled, cooked in skin, flesh, without salt",
+    "values": {
+      "kcal": 87.0,
+      "protein": 1.87,
+      "carbs": 20.13,
+      "fat": 0.1,
+      "fiber": 1.8
+    }
+  },
+  "去皮水煮红薯": {
+    "fdc": 168484,
+    "description": "Sweet potato, cooked, boiled, without skin",
+    "values": {
+      "kcal": 76.0,
+      "protein": 1.37,
+      "carbs": 17.72,
+      "fat": 0.14,
+      "fiber": 2.5
+    }
+  },
+  "鲜牛油果": {
+    "fdc": 171705,
+    "description": "Avocados, raw, all commercial varieties",
+    "values": {
+      "kcal": 160.0,
+      "protein": 2.0,
+      "carbs": 8.53,
+      "fat": 14.66,
+      "fiber": 6.7
+    }
+  },
+  "鲜绿心猕猴桃": {
+    "fdc": 168153,
+    "description": "Kiwifruit, green, raw",
+    "values": {
+      "kcal": 61.0,
+      "protein": 1.14,
+      "carbs": 14.66,
+      "fat": 0.52,
+      "fiber": 3.0
+    }
+  },
+  "生胡萝卜": {
+    "fdc": 170393,
+    "description": "Carrots, raw",
+    "values": {
+      "kcal": 41.0,
+      "protein": 0.93,
+      "carbs": 9.58,
+      "fat": 0.24,
+      "fiber": 2.8
+    }
+  },
+  "鲜菠萝": {
+    "fdc": 169124,
+    "description": "Pineapple, raw, all varieties",
+    "values": {
+      "kcal": 50.0,
+      "protein": 0.54,
+      "carbs": 13.12,
+      "fat": 0.12,
+      "fiber": 1.4
+    }
+  },
+  "清水煮黄甜玉米": {
+    "fdc": 169999,
+    "description": "Corn, sweet, yellow, cooked, boiled, drained, without salt",
+    "values": {
+      "kcal": 96.0,
+      "protein": 3.41,
+      "carbs": 20.98,
+      "fat": 1.5,
+      "fiber": 2.4
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "light":{"page":"#f3f4f8","paper":"#ffffff","navText":"black","pullText":"dark","muted":"#6b707d","border":"white"},
+  "dark":{"page":"#0d0e12","paper":"#1c1d23","navText":"white","pullText":"light","muted":"#b2b8c6","border":"black"}
+}
